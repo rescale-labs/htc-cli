@@ -3622,7 +3622,7 @@ func (s *HTCRegionComputeSettings) SetComputeRegion(val OptRescaleRegion) {
 type HTCRegionConfiguration struct {
 	CloudAccountId       OptString                       `json:"cloudAccountId"`
 	ComputeConfiguration OptNilComputeConfigurationArray `json:"computeConfiguration"`
-	NetworkConfiguration OptNetworkConfiguration         `json:"networkConfiguration"`
+	NetworkConfiguration OptNilNetworkConfiguration      `json:"networkConfiguration"`
 	Region               OptHTCRegionConfigurationRegion `json:"region"`
 	Status               OptHTCRegionConfigurationStatus `json:"status"`
 	StorageConfiguration NilStorageConfiguration         `json:"storageConfiguration"`
@@ -3640,7 +3640,7 @@ func (s *HTCRegionConfiguration) GetComputeConfiguration() OptNilComputeConfigur
 }
 
 // GetNetworkConfiguration returns the value of NetworkConfiguration.
-func (s *HTCRegionConfiguration) GetNetworkConfiguration() OptNetworkConfiguration {
+func (s *HTCRegionConfiguration) GetNetworkConfiguration() OptNilNetworkConfiguration {
 	return s.NetworkConfiguration
 }
 
@@ -3675,7 +3675,7 @@ func (s *HTCRegionConfiguration) SetComputeConfiguration(val OptNilComputeConfig
 }
 
 // SetNetworkConfiguration sets the value of NetworkConfiguration.
-func (s *HTCRegionConfiguration) SetNetworkConfiguration(val OptNetworkConfiguration) {
+func (s *HTCRegionConfiguration) SetNetworkConfiguration(val OptNilNetworkConfiguration) {
 	s.NetworkConfiguration = val
 }
 
@@ -7601,52 +7601,6 @@ func (o OptKey) Or(d Key) Key {
 	return d
 }
 
-// NewOptNetworkConfiguration returns new OptNetworkConfiguration with value set to v.
-func NewOptNetworkConfiguration(v NetworkConfiguration) OptNetworkConfiguration {
-	return OptNetworkConfiguration{
-		Value: v,
-		Set:   true,
-	}
-}
-
-// OptNetworkConfiguration is optional NetworkConfiguration.
-type OptNetworkConfiguration struct {
-	Value NetworkConfiguration
-	Set   bool
-}
-
-// IsSet returns true if OptNetworkConfiguration was set.
-func (o OptNetworkConfiguration) IsSet() bool { return o.Set }
-
-// Reset unsets value.
-func (o *OptNetworkConfiguration) Reset() {
-	var v NetworkConfiguration
-	o.Value = v
-	o.Set = false
-}
-
-// SetTo sets value to v.
-func (o *OptNetworkConfiguration) SetTo(v NetworkConfiguration) {
-	o.Set = true
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o OptNetworkConfiguration) Get() (v NetworkConfiguration, ok bool) {
-	if !o.Set {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o OptNetworkConfiguration) Or(d NetworkConfiguration) NetworkConfiguration {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
 // NewOptNilComputeConfigurationArray returns new OptNilComputeConfigurationArray with value set to v.
 func NewOptNilComputeConfigurationArray(v []ComputeConfiguration) OptNilComputeConfigurationArray {
 	return OptNilComputeConfigurationArray{
@@ -7956,6 +7910,69 @@ func (o OptNilInt32) Get() (v int32, ok bool) {
 
 // Or returns value if set, or given parameter if does not.
 func (o OptNilInt32) Or(d int32) int32 {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptNilNetworkConfiguration returns new OptNilNetworkConfiguration with value set to v.
+func NewOptNilNetworkConfiguration(v NetworkConfiguration) OptNilNetworkConfiguration {
+	return OptNilNetworkConfiguration{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptNilNetworkConfiguration is optional nullable NetworkConfiguration.
+type OptNilNetworkConfiguration struct {
+	Value NetworkConfiguration
+	Set   bool
+	Null  bool
+}
+
+// IsSet returns true if OptNilNetworkConfiguration was set.
+func (o OptNilNetworkConfiguration) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptNilNetworkConfiguration) Reset() {
+	var v NetworkConfiguration
+	o.Value = v
+	o.Set = false
+	o.Null = false
+}
+
+// SetTo sets value to v.
+func (o *OptNilNetworkConfiguration) SetTo(v NetworkConfiguration) {
+	o.Set = true
+	o.Null = false
+	o.Value = v
+}
+
+// IsSet returns true if value is Null.
+func (o OptNilNetworkConfiguration) IsNull() bool { return o.Null }
+
+// SetNull sets value to null.
+func (o *OptNilNetworkConfiguration) SetToNull() {
+	o.Set = true
+	o.Null = true
+	var v NetworkConfiguration
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptNilNetworkConfiguration) Get() (v NetworkConfiguration, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptNilNetworkConfiguration) Or(d NetworkConfiguration) NetworkConfiguration {
 	if v, ok := o.Get(); ok {
 		return v
 	}

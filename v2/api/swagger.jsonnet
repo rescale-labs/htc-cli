@@ -443,6 +443,10 @@ local patches = {
           },
         },
       },
+      NetworkConfiguration+: {
+        // Make nullable to handle null responses from API
+        nullable: true,
+      },
       StorageConfiguration+: {
         // Make nullable to handle null responses from API
         nullable: true,
