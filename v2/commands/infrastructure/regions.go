@@ -196,6 +196,102 @@ func writeRegionOutput(region oapi.HTCRegionConfiguration, format string, w io.W
 	return nil
 }
 
+func provisionRegion(cmd *cobra.Command, args []string) error {
+	runner, err := common.NewRunnerWithToken(cmd, time.Now())
+	if err != nil {
+		return err
+	}
+
+	if len(args) < 3 {
+		return fmt.Errorf("cloud account ID, workspace ID, and JSON file path are required")
+	}
+	cloudAccountId := args[0]
+	workspaceId := args[1]
+	filePath := args[2]
+
+	var provisionRequest oapi.RegionProvisioningRequest
+	if err := common.DecodeFile(&provisionRequest, filePath); err != nil {
+		return err
+	}
+
+	ctx := context.Background()
+	res, err := runner.Client.ProvisionRegion(ctx, oapi.NewOptRegionProvisioningRequest(provisionRequest), oapi.ProvisionRegionParams{
+		CloudAccountId: cloudAccountId,
+		WorkspaceId:    workspaceId,
+	})
+	if err != nil {
+		return fmt.Errorf("provision region failed: %w", err)
+	}
+
+	switch res := res.(type) {
+	case *oapi.RegionProvisioningResponse:
+		if runner.Config.OutputFormat == "json" {
+			data, err := json.Marshal(res)
+			if err != nil {
+				return err
+			}
+			var generic interface{}
+			if err := json.Unmarshal(data, &generic); err != nil {
+				return err
+			}
+			cleaned := removeNullFields(generic)
+			encoder := json.NewEncoder(os.Stdout)
+			encoder.SetIndent("", "  ")
+			return encoder.Encode(cleaned)
+		}
+		fmt.Fprintf(os.Stdout, "Region provisioning dispatched successfully\n")
+		if projectId, ok := res.ProjectId.Get(); ok {
+			fmt.Fprintf(os.Stdout, "Project ID: %s\n", projectId)
+		}
+		return nil
+	case *oapi.ProvisionRegionForbidden,
+		*oapi.ProvisionRegionUnauthorized:
+		return fmt.Errorf("forbidden: %s", res)
+	}
+	return fmt.Errorf("unknown response type: %s", res)
+}
+
+func updateRegion(cmd *cobra.Command, args []string) error {
+	runner, err := common.NewRunnerWithToken(cmd, time.Now())
+	if err != nil {
+		return err
+	}
+
+	if len(args) < 4 {
+		return fmt.Errorf("cloud account ID, workspace ID, region, and JSON file path are required")
+	}
+	cloudAccountId := args[0]
+	workspaceId := args[1]
+	regionStr := args[2]
+	filePath := args[3]
+
+	region := oapi.RescaleRegion(regionStr)
+
+	var updateRequest oapi.RegionUpdateRequest
+	if err := common.DecodeFile(&updateRequest, filePath); err != nil {
+		return err
+	}
+
+	ctx := context.Background()
+	res, err := runner.Client.UpdateRegionConfigurationStatus(ctx, oapi.NewOptRegionUpdateRequest(updateRequest), oapi.UpdateRegionConfigurationStatusParams{
+		CloudAccountId: cloudAccountId,
+		WorkspaceId:    workspaceId,
+		Region:         region,
+	})
+	if err != nil {
+		return err
+	}
+
+	switch res := res.(type) {
+	case *oapi.HTCRegionConfiguration:
+		return writeRegionOutput(*res, runner.Config.OutputFormat, os.Stdout)
+	case *oapi.UpdateRegionConfigurationStatusForbidden,
+		*oapi.UpdateRegionConfigurationStatusUnauthorized:
+		return fmt.Errorf("forbidden: %s", res)
+	}
+	return fmt.Errorf("unknown response type: %s", res)
+}
+
 var RegionsCmd = &cobra.Command{
 	Use:   "regions",
 	Short: "Manage region configurations",
@@ -215,8 +311,42 @@ var GetRegionCmd = &cobra.Command{
 	Args:  cobra.ExactArgs(3),
 }
 
+var ProvisionRegionCmd = &cobra.Command{
+	Use:   "provision [cloudAccountId] [workspaceId] [JSON_FILE]",
+	Short: "Provision RSJ infrastructure for a workspace region",
+	Long: `Provision RSJ infrastructure for a workspace region using a JSON file.
+
+Example JSON file:
+{
+  "region": "us-east-1",
+  "coreTypes": [
+    {"code": "emerald"}
+  ]
+}`,
+	Run:  common.WrapRunE(provisionRegion),
+	Args: cobra.ExactArgs(3),
+}
+
+var UpdateRegionCmd = &cobra.Command{
+	Use:   "update [cloudAccountId] [workspaceId] [region] [JSON_FILE]",
+	Short: "Update region configuration status",
+	Long: `Update the status for a configured region using a JSON file.
+
+Example JSON file:
+{
+  "status": "ACTIVE",
+  "coreTypes": [
+    {"code": "emerald"}
+  ]
+}`,
+	Run:  common.WrapRunE(updateRegion),
+	Args: cobra.ExactArgs(4),
+}
+
 func init() {
 	RegionsCmd.AddCommand(ListRegionsCmd)
 	RegionsCmd.AddCommand(GetRegionCmd)
+	RegionsCmd.AddCommand(ProvisionRegionCmd)
+	RegionsCmd.AddCommand(UpdateRegionCmd)
 	WorkspacesCmd.AddCommand(RegionsCmd)
 }

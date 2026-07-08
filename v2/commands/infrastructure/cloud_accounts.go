@@ -200,6 +200,46 @@ func writeCloudAccountOutput(account oapi.HTCCloudAccount, format string, w io.W
 	return nil
 }
 
+func registerCloudAccount(cmd *cobra.Command, args []string) error {
+	runner, err := common.NewRunnerWithToken(cmd, time.Now())
+	if err != nil {
+		return err
+	}
+
+	if len(args) < 1 {
+		return fmt.Errorf("JSON file path is required")
+	}
+
+	var cloudAccount oapi.HTCCloudAccount
+	if err := common.DecodeFile(&cloudAccount, args[0]); err != nil {
+		return err
+	}
+
+	orgCode, _ := cmd.Flags().GetString("organization-code")
+
+	ctx := context.Background()
+	params := oapi.RegisterCloudAccountParams{}
+	if orgCode != "" {
+		params.OrganizationCode = oapi.NewOptString(orgCode)
+	}
+
+	res, err := runner.Client.RegisterCloudAccount(ctx, oapi.NewOptHTCCloudAccount(cloudAccount), params)
+	if err != nil {
+		return err
+	}
+
+	switch res := res.(type) {
+	case *oapi.HTCCloudAccount:
+		return writeCloudAccountOutput(*res, runner.Config.OutputFormat, os.Stdout)
+	case *oapi.RegisterCloudAccountConflict:
+		return fmt.Errorf("cloud account already registered")
+	case *oapi.RegisterCloudAccountForbidden,
+		*oapi.RegisterCloudAccountUnauthorized:
+		return fmt.Errorf("forbidden: %s", res)
+	}
+	return fmt.Errorf("unknown response type: %s", res)
+}
+
 var CloudAccountsCmd = &cobra.Command{
 	Use:   "cloud-accounts",
 	Short: "Manage cloud accounts",
@@ -219,7 +259,26 @@ var GetCloudAccountCmd = &cobra.Command{
 	Args:  cobra.ExactArgs(1),
 }
 
+var RegisterCloudAccountCmd = &cobra.Command{
+	Use:   "register [JSON_FILE]",
+	Short: "Register a new cloud account",
+	Long: `Register a new cloud account using a JSON file.
+
+Example JSON file:
+{
+  "cloudAccountId": "123456789012",
+  "csp": "AWS",
+  "sce": {},
+  "workspaceIds": []
+}`,
+	Run:  common.WrapRunE(registerCloudAccount),
+	Args: cobra.ExactArgs(1),
+}
+
 func init() {
+	RegisterCloudAccountCmd.Flags().String("organization-code", "", "Organization code (admin only)")
+
 	CloudAccountsCmd.AddCommand(ListCloudAccountsCmd)
 	CloudAccountsCmd.AddCommand(GetCloudAccountCmd)
+	CloudAccountsCmd.AddCommand(RegisterCloudAccountCmd)
 }

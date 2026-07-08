@@ -176,6 +176,41 @@ func writeWorkspaceOutput(workspace oapi.HTCRescaleWorkspace, format string, w i
 	return nil
 }
 
+func associateWorkspace(cmd *cobra.Command, args []string) error {
+	runner, err := common.NewRunnerWithToken(cmd, time.Now())
+	if err != nil {
+		return err
+	}
+
+	if len(args) < 2 {
+		return fmt.Errorf("cloud account ID and JSON file path are required")
+	}
+	cloudAccountId := args[0]
+	filePath := args[1]
+
+	var workspaceSettings oapi.HTCRescaleWorkspace
+	if err := common.DecodeFile(&workspaceSettings, filePath); err != nil {
+		return err
+	}
+
+	ctx := context.Background()
+	res, err := runner.Client.AssociateWorkspace(ctx, oapi.NewOptHTCRescaleWorkspace(workspaceSettings), oapi.AssociateWorkspaceParams{
+		CloudAccountId: cloudAccountId,
+	})
+	if err != nil {
+		return err
+	}
+
+	switch res := res.(type) {
+	case *oapi.HTCRescaleWorkspace:
+		return writeWorkspaceOutput(*res, runner.Config.OutputFormat, os.Stdout)
+	case *oapi.AssociateWorkspaceForbidden,
+		*oapi.AssociateWorkspaceUnauthorized:
+		return fmt.Errorf("forbidden: %s", res)
+	}
+	return fmt.Errorf("unknown response type: %s", res)
+}
+
 var WorkspacesCmd = &cobra.Command{
 	Use:   "workspaces",
 	Short: "Manage associated workspaces",
@@ -195,8 +230,24 @@ var GetWorkspaceCmd = &cobra.Command{
 	Args:  cobra.ExactArgs(2),
 }
 
+var AssociateWorkspaceCmd = &cobra.Command{
+	Use:   "associate [cloudAccountId] [JSON_FILE]",
+	Short: "Associate a workspace with a cloud account",
+	Long: `Associate a workspace with a cloud account using a JSON file.
+
+Example JSON file:
+{
+  "workspaceId": "04-123456789",
+  "orgCode": "my-org",
+  "cloudAccountIds": []
+}`,
+	Run:  common.WrapRunE(associateWorkspace),
+	Args: cobra.ExactArgs(2),
+}
+
 func init() {
 	WorkspacesCmd.AddCommand(ListWorkspacesCmd)
 	WorkspacesCmd.AddCommand(GetWorkspaceCmd)
+	WorkspacesCmd.AddCommand(AssociateWorkspaceCmd)
 	CloudAccountsCmd.AddCommand(WorkspacesCmd)
 }
