@@ -15,6 +15,71 @@ import (
 	"github.com/ogen-go/ogen/validate"
 )
 
+// AssociateWorkspaceParams is parameters of associateWorkspace operation.
+type AssociateWorkspaceParams struct {
+	CloudAccountId string
+}
+
+func unpackAssociateWorkspaceParams(packed middleware.Parameters) (params AssociateWorkspaceParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "cloudAccountId",
+			In:   "path",
+		}
+		params.CloudAccountId = packed[key].(string)
+	}
+	return params
+}
+
+func decodeAssociateWorkspaceParams(args [1]string, argsEscaped bool, r *http.Request) (params AssociateWorkspaceParams, _ error) {
+	// Decode path: cloudAccountId.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "cloudAccountId",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				val, err := d.DecodeValue()
+				if err != nil {
+					return err
+				}
+
+				c, err := conv.ToString(val)
+				if err != nil {
+					return err
+				}
+
+				params.CloudAccountId = c
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "cloudAccountId",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
 // CancelJobsParams is parameters of cancelJobs operation.
 type CancelJobsParams struct {
 	ProjectId string
@@ -508,6 +573,631 @@ func decodeCreateTaskParams(args [1]string, argsEscaped bool, r *http.Request) (
 	}(); err != nil {
 		return params, &ogenerrors.DecodeParamError{
 			Name: "projectId",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
+// GetAssociatedWorkspaceParams is parameters of getAssociatedWorkspace operation.
+type GetAssociatedWorkspaceParams struct {
+	CloudAccountId string
+	WorkspaceId    string
+}
+
+func unpackGetAssociatedWorkspaceParams(packed middleware.Parameters) (params GetAssociatedWorkspaceParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "cloudAccountId",
+			In:   "path",
+		}
+		params.CloudAccountId = packed[key].(string)
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "workspaceId",
+			In:   "path",
+		}
+		params.WorkspaceId = packed[key].(string)
+	}
+	return params
+}
+
+func decodeGetAssociatedWorkspaceParams(args [2]string, argsEscaped bool, r *http.Request) (params GetAssociatedWorkspaceParams, _ error) {
+	// Decode path: cloudAccountId.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "cloudAccountId",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				val, err := d.DecodeValue()
+				if err != nil {
+					return err
+				}
+
+				c, err := conv.ToString(val)
+				if err != nil {
+					return err
+				}
+
+				params.CloudAccountId = c
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "cloudAccountId",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	// Decode path: workspaceId.
+	if err := func() error {
+		param := args[1]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[1])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "workspaceId",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				val, err := d.DecodeValue()
+				if err != nil {
+					return err
+				}
+
+				c, err := conv.ToString(val)
+				if err != nil {
+					return err
+				}
+
+				params.WorkspaceId = c
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "workspaceId",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
+// GetAssociatedWorkspacesParams is parameters of getAssociatedWorkspaces operation.
+type GetAssociatedWorkspacesParams struct {
+	CloudAccountId string
+}
+
+func unpackGetAssociatedWorkspacesParams(packed middleware.Parameters) (params GetAssociatedWorkspacesParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "cloudAccountId",
+			In:   "path",
+		}
+		params.CloudAccountId = packed[key].(string)
+	}
+	return params
+}
+
+func decodeGetAssociatedWorkspacesParams(args [1]string, argsEscaped bool, r *http.Request) (params GetAssociatedWorkspacesParams, _ error) {
+	// Decode path: cloudAccountId.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "cloudAccountId",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				val, err := d.DecodeValue()
+				if err != nil {
+					return err
+				}
+
+				c, err := conv.ToString(val)
+				if err != nil {
+					return err
+				}
+
+				params.CloudAccountId = c
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "cloudAccountId",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
+// GetCloudAccountParams is parameters of getCloudAccount operation.
+type GetCloudAccountParams struct {
+	// AWS Account ID or GCP Project Name.
+	CloudAccountId string
+}
+
+func unpackGetCloudAccountParams(packed middleware.Parameters) (params GetCloudAccountParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "cloudAccountId",
+			In:   "path",
+		}
+		params.CloudAccountId = packed[key].(string)
+	}
+	return params
+}
+
+func decodeGetCloudAccountParams(args [1]string, argsEscaped bool, r *http.Request) (params GetCloudAccountParams, _ error) {
+	// Decode path: cloudAccountId.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "cloudAccountId",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				val, err := d.DecodeValue()
+				if err != nil {
+					return err
+				}
+
+				c, err := conv.ToString(val)
+				if err != nil {
+					return err
+				}
+
+				params.CloudAccountId = c
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "cloudAccountId",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
+// GetCloudAccountPermissionsParams is parameters of getCloudAccountPermissions operation.
+type GetCloudAccountPermissionsParams struct {
+	Csp OptCloudProvider
+}
+
+func unpackGetCloudAccountPermissionsParams(packed middleware.Parameters) (params GetCloudAccountPermissionsParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "csp",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.Csp = v.(OptCloudProvider)
+		}
+	}
+	return params
+}
+
+func decodeGetCloudAccountPermissionsParams(args [0]string, argsEscaped bool, r *http.Request) (params GetCloudAccountPermissionsParams, _ error) {
+	q := uri.NewQueryDecoder(r.URL.Query())
+	// Decode query: csp.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "csp",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotCspVal CloudProvider
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotCspVal = CloudProvider(c)
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.Csp.SetTo(paramsDotCspVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+			if err := func() error {
+				if value, ok := params.Csp.Get(); ok {
+					if err := func() error {
+						if err := value.Validate(); err != nil {
+							return err
+						}
+						return nil
+					}(); err != nil {
+						return err
+					}
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "csp",
+			In:   "query",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
+// GetConfiguredRegionParams is parameters of getConfiguredRegion operation.
+type GetConfiguredRegionParams struct {
+	CloudAccountId string
+	Region         RescaleRegion
+	WorkspaceId    string
+}
+
+func unpackGetConfiguredRegionParams(packed middleware.Parameters) (params GetConfiguredRegionParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "cloudAccountId",
+			In:   "path",
+		}
+		params.CloudAccountId = packed[key].(string)
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "region",
+			In:   "path",
+		}
+		params.Region = packed[key].(RescaleRegion)
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "workspaceId",
+			In:   "path",
+		}
+		params.WorkspaceId = packed[key].(string)
+	}
+	return params
+}
+
+func decodeGetConfiguredRegionParams(args [3]string, argsEscaped bool, r *http.Request) (params GetConfiguredRegionParams, _ error) {
+	// Decode path: cloudAccountId.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "cloudAccountId",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				val, err := d.DecodeValue()
+				if err != nil {
+					return err
+				}
+
+				c, err := conv.ToString(val)
+				if err != nil {
+					return err
+				}
+
+				params.CloudAccountId = c
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "cloudAccountId",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	// Decode path: region.
+	if err := func() error {
+		param := args[2]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[2])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "region",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				val, err := d.DecodeValue()
+				if err != nil {
+					return err
+				}
+
+				c, err := conv.ToString(val)
+				if err != nil {
+					return err
+				}
+
+				params.Region = RescaleRegion(c)
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := params.Region.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "region",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	// Decode path: workspaceId.
+	if err := func() error {
+		param := args[1]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[1])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "workspaceId",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				val, err := d.DecodeValue()
+				if err != nil {
+					return err
+				}
+
+				c, err := conv.ToString(val)
+				if err != nil {
+					return err
+				}
+
+				params.WorkspaceId = c
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "workspaceId",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
+// GetConfiguredRegionsParams is parameters of getConfiguredRegions operation.
+type GetConfiguredRegionsParams struct {
+	CloudAccountId string
+	WorkspaceId    string
+}
+
+func unpackGetConfiguredRegionsParams(packed middleware.Parameters) (params GetConfiguredRegionsParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "cloudAccountId",
+			In:   "path",
+		}
+		params.CloudAccountId = packed[key].(string)
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "workspaceId",
+			In:   "path",
+		}
+		params.WorkspaceId = packed[key].(string)
+	}
+	return params
+}
+
+func decodeGetConfiguredRegionsParams(args [2]string, argsEscaped bool, r *http.Request) (params GetConfiguredRegionsParams, _ error) {
+	// Decode path: cloudAccountId.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "cloudAccountId",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				val, err := d.DecodeValue()
+				if err != nil {
+					return err
+				}
+
+				c, err := conv.ToString(val)
+				if err != nil {
+					return err
+				}
+
+				params.CloudAccountId = c
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "cloudAccountId",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	// Decode path: workspaceId.
+	if err := func() error {
+		param := args[1]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[1])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "workspaceId",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				val, err := d.DecodeValue()
+				if err != nil {
+					return err
+				}
+
+				c, err := conv.ToString(val)
+				if err != nil {
+					return err
+				}
+
+				params.WorkspaceId = c
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "workspaceId",
 			In:   "path",
 			Err:  err,
 		}
@@ -5934,6 +6624,124 @@ func decodeHtcStorageRegionRegionGetParams(args [1]string, argsEscaped bool, r *
 	return params, nil
 }
 
+// ProvisionRegionParams is parameters of provisionRegion operation.
+type ProvisionRegionParams struct {
+	CloudAccountId string
+	WorkspaceId    string
+}
+
+func unpackProvisionRegionParams(packed middleware.Parameters) (params ProvisionRegionParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "cloudAccountId",
+			In:   "path",
+		}
+		params.CloudAccountId = packed[key].(string)
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "workspaceId",
+			In:   "path",
+		}
+		params.WorkspaceId = packed[key].(string)
+	}
+	return params
+}
+
+func decodeProvisionRegionParams(args [2]string, argsEscaped bool, r *http.Request) (params ProvisionRegionParams, _ error) {
+	// Decode path: cloudAccountId.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "cloudAccountId",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				val, err := d.DecodeValue()
+				if err != nil {
+					return err
+				}
+
+				c, err := conv.ToString(val)
+				if err != nil {
+					return err
+				}
+
+				params.CloudAccountId = c
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "cloudAccountId",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	// Decode path: workspaceId.
+	if err := func() error {
+		param := args[1]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[1])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "workspaceId",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				val, err := d.DecodeValue()
+				if err != nil {
+					return err
+				}
+
+				c, err := conv.ToString(val)
+				if err != nil {
+					return err
+				}
+
+				params.WorkspaceId = c
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "workspaceId",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
 // PutProjectTaskRetentionPolicyParams is parameters of putProjectTaskRetentionPolicy operation.
 type PutProjectTaskRetentionPolicyParams struct {
 	ProjectId string
@@ -6058,6 +6866,70 @@ func decodePutWorkspaceTaskRetentionPolicyParams(args [1]string, argsEscaped boo
 		return params, &ogenerrors.DecodeParamError{
 			Name: "workspaceId",
 			In:   "path",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
+// RegisterCloudAccountParams is parameters of registerCloudAccount operation.
+type RegisterCloudAccountParams struct {
+	OrganizationCode OptString
+}
+
+func unpackRegisterCloudAccountParams(packed middleware.Parameters) (params RegisterCloudAccountParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "organizationCode",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.OrganizationCode = v.(OptString)
+		}
+	}
+	return params
+}
+
+func decodeRegisterCloudAccountParams(args [0]string, argsEscaped bool, r *http.Request) (params RegisterCloudAccountParams, _ error) {
+	q := uri.NewQueryDecoder(r.URL.Query())
+	// Decode query: organizationCode.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "organizationCode",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotOrganizationCodeVal string
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotOrganizationCodeVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.OrganizationCode.SetTo(paramsDotOrganizationCodeVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "organizationCode",
+			In:   "query",
 			Err:  err,
 		}
 	}
@@ -6228,6 +7100,185 @@ func decodeSubmitJobsParams(args [2]string, argsEscaped bool, r *http.Request) (
 		return params, &ogenerrors.DecodeParamError{
 			Name: "group",
 			In:   "query",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
+// UpdateRegionConfigurationStatusParams is parameters of updateRegionConfigurationStatus operation.
+type UpdateRegionConfigurationStatusParams struct {
+	CloudAccountId string
+	Region         RescaleRegion
+	WorkspaceId    string
+}
+
+func unpackUpdateRegionConfigurationStatusParams(packed middleware.Parameters) (params UpdateRegionConfigurationStatusParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "cloudAccountId",
+			In:   "path",
+		}
+		params.CloudAccountId = packed[key].(string)
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "region",
+			In:   "path",
+		}
+		params.Region = packed[key].(RescaleRegion)
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "workspaceId",
+			In:   "path",
+		}
+		params.WorkspaceId = packed[key].(string)
+	}
+	return params
+}
+
+func decodeUpdateRegionConfigurationStatusParams(args [3]string, argsEscaped bool, r *http.Request) (params UpdateRegionConfigurationStatusParams, _ error) {
+	// Decode path: cloudAccountId.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "cloudAccountId",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				val, err := d.DecodeValue()
+				if err != nil {
+					return err
+				}
+
+				c, err := conv.ToString(val)
+				if err != nil {
+					return err
+				}
+
+				params.CloudAccountId = c
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "cloudAccountId",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	// Decode path: region.
+	if err := func() error {
+		param := args[2]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[2])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "region",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				val, err := d.DecodeValue()
+				if err != nil {
+					return err
+				}
+
+				c, err := conv.ToString(val)
+				if err != nil {
+					return err
+				}
+
+				params.Region = RescaleRegion(c)
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := params.Region.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "region",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	// Decode path: workspaceId.
+	if err := func() error {
+		param := args[1]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[1])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "workspaceId",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				val, err := d.DecodeValue()
+				if err != nil {
+					return err
+				}
+
+				c, err := conv.ToString(val)
+				if err != nil {
+					return err
+				}
+
+				params.WorkspaceId = c
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "workspaceId",
+			In:   "path",
 			Err:  err,
 		}
 	}

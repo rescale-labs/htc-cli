@@ -13,6 +13,15 @@ type UnimplementedHandler struct{}
 
 var _ Handler = UnimplementedHandler{}
 
+// AssociateWorkspace implements associateWorkspace operation.
+//
+// Associate a Rescale workspace with cloud account.
+//
+// POST /htc/infrastructure/cloud-accounts/{cloudAccountId}/workspaces
+func (UnimplementedHandler) AssociateWorkspace(ctx context.Context, req OptHTCRescaleWorkspace, params AssociateWorkspaceParams) (r AssociateWorkspaceRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // AuthTokenWhoamiGet implements GET /auth/token/whoami operation.
 //
 // This endpoint will get a JWT token payload given a bearer token.
@@ -97,6 +106,72 @@ func (UnimplementedHandler) CreateRepo(ctx context.Context, params CreateRepoPar
 //
 // POST /htc/projects/{projectId}/tasks
 func (UnimplementedHandler) CreateTask(ctx context.Context, req OptHTCTask, params CreateTaskParams) (r CreateTaskRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// GetAssociatedWorkspace implements getAssociatedWorkspace operation.
+//
+// Get a single associated workspace.
+//
+// GET /htc/infrastructure/cloud-accounts/{cloudAccountId}/workspaces/{workspaceId}
+func (UnimplementedHandler) GetAssociatedWorkspace(ctx context.Context, params GetAssociatedWorkspaceParams) (r GetAssociatedWorkspaceRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// GetAssociatedWorkspaces implements getAssociatedWorkspaces operation.
+//
+// Get associated workspaces within a cloud account.
+//
+// GET /htc/infrastructure/cloud-accounts/{cloudAccountId}/workspaces
+func (UnimplementedHandler) GetAssociatedWorkspaces(ctx context.Context, params GetAssociatedWorkspacesParams) (r GetAssociatedWorkspacesRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// GetCloudAccount implements getCloudAccount operation.
+//
+// Get cloud account.
+//
+// GET /htc/infrastructure/cloud-accounts/{cloudAccountId}
+func (UnimplementedHandler) GetCloudAccount(ctx context.Context, params GetCloudAccountParams) (r GetCloudAccountRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// GetCloudAccountPermissions implements getCloudAccountPermissions operation.
+//
+// This endpoint returns an S3 URI to an object. This object contains the necessary configuration
+// data, including infrastructure-as-code templates and instructions, for the customer to create and
+// configure identity and access management roles within their cloud account, granting access to
+// Rescale infrastructure provisioning services.
+//
+// GET /htc/infrastructure/cloud-accounts/permissions
+func (UnimplementedHandler) GetCloudAccountPermissions(ctx context.Context, params GetCloudAccountPermissionsParams) (r GetCloudAccountPermissionsRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// GetCloudAccounts implements getCloudAccounts operation.
+//
+// Get all cloud accounts in organization.
+//
+// GET /htc/infrastructure/cloud-accounts
+func (UnimplementedHandler) GetCloudAccounts(ctx context.Context) (r GetCloudAccountsRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// GetConfiguredRegion implements getConfiguredRegion operation.
+//
+// Gets a single configured region for a workspace.
+//
+// GET /htc/infrastructure/cloud-accounts/{cloudAccountId}/workspaces/{workspaceId}/regions/{region}
+func (UnimplementedHandler) GetConfiguredRegion(ctx context.Context, params GetConfiguredRegionParams) (r GetConfiguredRegionRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// GetConfiguredRegions implements getConfiguredRegions operation.
+//
+// Gets configured regions for a workspace.
+//
+// GET /htc/infrastructure/cloud-accounts/{cloudAccountId}/workspaces/{workspaceId}/regions
+func (UnimplementedHandler) GetConfiguredRegions(ctx context.Context, params GetConfiguredRegionsParams) (r GetConfiguredRegionsRes, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -581,6 +656,15 @@ func (UnimplementedHandler) OAuth2TokenPost(ctx context.Context) (r OAuth2TokenP
 	return r, ht.ErrNotImplemented
 }
 
+// ProvisionRegion implements provisionRegion operation.
+//
+// Provision RSJ infrastructure for a workspace region.
+//
+// POST /htc/infrastructure/cloud-accounts/{cloudAccountId}/workspaces/{workspaceId}/regions
+func (UnimplementedHandler) ProvisionRegion(ctx context.Context, req OptRegionProvisioningRequest, params ProvisionRegionParams) (r ProvisionRegionRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // PutProjectTaskRetentionPolicy implements putProjectTaskRetentionPolicy operation.
 //
 // This endpoint enables project administrators to define or update the task retention policy for a
@@ -628,12 +712,30 @@ func (UnimplementedHandler) PutWorkspaceTaskRetentionPolicy(ctx context.Context,
 	return r, ht.ErrNotImplemented
 }
 
+// RegisterCloudAccount implements registerCloudAccount operation.
+//
+// Register cloud account.
+//
+// POST /htc/infrastructure/cloud-accounts
+func (UnimplementedHandler) RegisterCloudAccount(ctx context.Context, req OptHTCCloudAccount, params RegisterCloudAccountParams) (r RegisterCloudAccountRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // SubmitJobs implements submitJobs operation.
 //
 // This endpoint will submit a batch of jobs for a task.
 //
 // POST /htc/projects/{projectId}/tasks/{taskId}/jobs/batch
 func (UnimplementedHandler) SubmitJobs(ctx context.Context, req []HTCJobSubmitRequest, params SubmitJobsParams) (r SubmitJobsRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// UpdateRegionConfigurationStatus implements updateRegionConfigurationStatus operation.
+//
+// Sets the status for a configured region configuration. Note: For use by Rescale only.
+//
+// PATCH /htc/infrastructure/cloud-accounts/{cloudAccountId}/workspaces/{workspaceId}/regions/{region}
+func (UnimplementedHandler) UpdateRegionConfigurationStatus(ctx context.Context, req OptRegionUpdateRequest, params UpdateRegionConfigurationStatusParams) (r UpdateRegionConfigurationStatusRes, _ error) {
 	return r, ht.ErrNotImplemented
 }
 

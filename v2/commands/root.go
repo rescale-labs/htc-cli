@@ -6,6 +6,7 @@ import (
 	"github.com/rescale-labs/htc-cli/v2/commands/auth"
 	"github.com/rescale-labs/htc-cli/v2/commands/config"
 	"github.com/rescale-labs/htc-cli/v2/commands/image"
+	"github.com/rescale-labs/htc-cli/v2/commands/infrastructure"
 	"github.com/rescale-labs/htc-cli/v2/commands/job"
 	"github.com/rescale-labs/htc-cli/v2/commands/metrics"
 	"github.com/rescale-labs/htc-cli/v2/commands/project"
@@ -35,6 +36,9 @@ func init() {
 
 	// image
 	RootCmd.AddCommand(image.ImageCmd)
+
+	// infrastructure
+	RootCmd.AddCommand(infrastructure.InfrastructureCmd)
 
 	// job
 	RootCmd.AddCommand(job.JobCmd)

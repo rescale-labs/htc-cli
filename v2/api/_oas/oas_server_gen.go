@@ -10,6 +10,7 @@ import (
 type Handler interface {
 	AuthHandler
 	ImageHandler
+	InfrastructureHandler
 	JobHandler
 	MetricsHandler
 	ProjectHandler
@@ -254,6 +255,81 @@ type ImageHandler interface {
 	//
 	// GET /htc/projects/{projectId}/container-registry/token
 	GetRegistryToken(ctx context.Context, params GetRegistryTokenParams) (GetRegistryTokenRes, error)
+}
+
+// InfrastructureHandler handles operations described by OpenAPI v3 specification.
+//
+// x-ogen-operation-group: Infrastructure
+type InfrastructureHandler interface {
+	// AssociateWorkspace implements associateWorkspace operation.
+	//
+	// Associate a Rescale workspace with cloud account.
+	//
+	// POST /htc/infrastructure/cloud-accounts/{cloudAccountId}/workspaces
+	AssociateWorkspace(ctx context.Context, req OptHTCRescaleWorkspace, params AssociateWorkspaceParams) (AssociateWorkspaceRes, error)
+	// GetAssociatedWorkspace implements getAssociatedWorkspace operation.
+	//
+	// Get a single associated workspace.
+	//
+	// GET /htc/infrastructure/cloud-accounts/{cloudAccountId}/workspaces/{workspaceId}
+	GetAssociatedWorkspace(ctx context.Context, params GetAssociatedWorkspaceParams) (GetAssociatedWorkspaceRes, error)
+	// GetAssociatedWorkspaces implements getAssociatedWorkspaces operation.
+	//
+	// Get associated workspaces within a cloud account.
+	//
+	// GET /htc/infrastructure/cloud-accounts/{cloudAccountId}/workspaces
+	GetAssociatedWorkspaces(ctx context.Context, params GetAssociatedWorkspacesParams) (GetAssociatedWorkspacesRes, error)
+	// GetCloudAccount implements getCloudAccount operation.
+	//
+	// Get cloud account.
+	//
+	// GET /htc/infrastructure/cloud-accounts/{cloudAccountId}
+	GetCloudAccount(ctx context.Context, params GetCloudAccountParams) (GetCloudAccountRes, error)
+	// GetCloudAccountPermissions implements getCloudAccountPermissions operation.
+	//
+	// This endpoint returns an S3 URI to an object. This object contains the necessary configuration
+	// data, including infrastructure-as-code templates and instructions, for the customer to create and
+	// configure identity and access management roles within their cloud account, granting access to
+	// Rescale infrastructure provisioning services.
+	//
+	// GET /htc/infrastructure/cloud-accounts/permissions
+	GetCloudAccountPermissions(ctx context.Context, params GetCloudAccountPermissionsParams) (GetCloudAccountPermissionsRes, error)
+	// GetCloudAccounts implements getCloudAccounts operation.
+	//
+	// Get all cloud accounts in organization.
+	//
+	// GET /htc/infrastructure/cloud-accounts
+	GetCloudAccounts(ctx context.Context) (GetCloudAccountsRes, error)
+	// GetConfiguredRegion implements getConfiguredRegion operation.
+	//
+	// Gets a single configured region for a workspace.
+	//
+	// GET /htc/infrastructure/cloud-accounts/{cloudAccountId}/workspaces/{workspaceId}/regions/{region}
+	GetConfiguredRegion(ctx context.Context, params GetConfiguredRegionParams) (GetConfiguredRegionRes, error)
+	// GetConfiguredRegions implements getConfiguredRegions operation.
+	//
+	// Gets configured regions for a workspace.
+	//
+	// GET /htc/infrastructure/cloud-accounts/{cloudAccountId}/workspaces/{workspaceId}/regions
+	GetConfiguredRegions(ctx context.Context, params GetConfiguredRegionsParams) (GetConfiguredRegionsRes, error)
+	// ProvisionRegion implements provisionRegion operation.
+	//
+	// Provision RSJ infrastructure for a workspace region.
+	//
+	// POST /htc/infrastructure/cloud-accounts/{cloudAccountId}/workspaces/{workspaceId}/regions
+	ProvisionRegion(ctx context.Context, req OptRegionProvisioningRequest, params ProvisionRegionParams) (ProvisionRegionRes, error)
+	// RegisterCloudAccount implements registerCloudAccount operation.
+	//
+	// Register cloud account.
+	//
+	// POST /htc/infrastructure/cloud-accounts
+	RegisterCloudAccount(ctx context.Context, req OptHTCCloudAccount, params RegisterCloudAccountParams) (RegisterCloudAccountRes, error)
+	// UpdateRegionConfigurationStatus implements updateRegionConfigurationStatus operation.
+	//
+	// Sets the status for a configured region configuration. Note: For use by Rescale only.
+	//
+	// PATCH /htc/infrastructure/cloud-accounts/{cloudAccountId}/workspaces/{workspaceId}/regions/{region}
+	UpdateRegionConfigurationStatus(ctx context.Context, req OptRegionUpdateRequest, params UpdateRegionConfigurationStatusParams) (UpdateRegionConfigurationStatusRes, error)
 }
 
 // JobHandler handles operations described by OpenAPI v3 specification.

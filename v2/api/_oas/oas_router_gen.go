@@ -201,6 +201,217 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 					}
 
 					elem = origElem
+				case 'i': // Prefix: "infrastructure/cloud-accounts"
+					origElem := elem
+					if l := len("infrastructure/cloud-accounts"); len(elem) >= l && elem[0:l] == "infrastructure/cloud-accounts" {
+						elem = elem[l:]
+					} else {
+						break
+					}
+
+					if len(elem) == 0 {
+						switch r.Method {
+						case "GET":
+							s.handleGetCloudAccountsRequest([0]string{}, elemIsEscaped, w, r)
+						case "POST":
+							s.handleRegisterCloudAccountRequest([0]string{}, elemIsEscaped, w, r)
+						default:
+							s.notAllowed(w, r, "GET,POST")
+						}
+
+						return
+					}
+					switch elem[0] {
+					case '/': // Prefix: "/"
+						origElem := elem
+						if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+							elem = elem[l:]
+						} else {
+							break
+						}
+
+						if len(elem) == 0 {
+							break
+						}
+						switch elem[0] {
+						case 'p': // Prefix: "permissions"
+							origElem := elem
+							if l := len("permissions"); len(elem) >= l && elem[0:l] == "permissions" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							if len(elem) == 0 {
+								// Leaf node.
+								switch r.Method {
+								case "GET":
+									s.handleGetCloudAccountPermissionsRequest([0]string{}, elemIsEscaped, w, r)
+								default:
+									s.notAllowed(w, r, "GET")
+								}
+
+								return
+							}
+
+							elem = origElem
+						}
+						// Param: "cloudAccountId"
+						// Match until "/"
+						idx := strings.IndexByte(elem, '/')
+						if idx < 0 {
+							idx = len(elem)
+						}
+						args[0] = elem[:idx]
+						elem = elem[idx:]
+
+						if len(elem) == 0 {
+							switch r.Method {
+							case "GET":
+								s.handleGetCloudAccountRequest([1]string{
+									args[0],
+								}, elemIsEscaped, w, r)
+							default:
+								s.notAllowed(w, r, "GET")
+							}
+
+							return
+						}
+						switch elem[0] {
+						case '/': // Prefix: "/workspaces"
+							origElem := elem
+							if l := len("/workspaces"); len(elem) >= l && elem[0:l] == "/workspaces" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							if len(elem) == 0 {
+								switch r.Method {
+								case "GET":
+									s.handleGetAssociatedWorkspacesRequest([1]string{
+										args[0],
+									}, elemIsEscaped, w, r)
+								case "POST":
+									s.handleAssociateWorkspaceRequest([1]string{
+										args[0],
+									}, elemIsEscaped, w, r)
+								default:
+									s.notAllowed(w, r, "GET,POST")
+								}
+
+								return
+							}
+							switch elem[0] {
+							case '/': // Prefix: "/"
+								origElem := elem
+								if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+									elem = elem[l:]
+								} else {
+									break
+								}
+
+								// Param: "workspaceId"
+								// Match until "/"
+								idx := strings.IndexByte(elem, '/')
+								if idx < 0 {
+									idx = len(elem)
+								}
+								args[1] = elem[:idx]
+								elem = elem[idx:]
+
+								if len(elem) == 0 {
+									switch r.Method {
+									case "GET":
+										s.handleGetAssociatedWorkspaceRequest([2]string{
+											args[0],
+											args[1],
+										}, elemIsEscaped, w, r)
+									default:
+										s.notAllowed(w, r, "GET")
+									}
+
+									return
+								}
+								switch elem[0] {
+								case '/': // Prefix: "/regions"
+									origElem := elem
+									if l := len("/regions"); len(elem) >= l && elem[0:l] == "/regions" {
+										elem = elem[l:]
+									} else {
+										break
+									}
+
+									if len(elem) == 0 {
+										switch r.Method {
+										case "GET":
+											s.handleGetConfiguredRegionsRequest([2]string{
+												args[0],
+												args[1],
+											}, elemIsEscaped, w, r)
+										case "POST":
+											s.handleProvisionRegionRequest([2]string{
+												args[0],
+												args[1],
+											}, elemIsEscaped, w, r)
+										default:
+											s.notAllowed(w, r, "GET,POST")
+										}
+
+										return
+									}
+									switch elem[0] {
+									case '/': // Prefix: "/"
+										origElem := elem
+										if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+											elem = elem[l:]
+										} else {
+											break
+										}
+
+										// Param: "region"
+										// Leaf parameter
+										args[2] = elem
+										elem = ""
+
+										if len(elem) == 0 {
+											// Leaf node.
+											switch r.Method {
+											case "GET":
+												s.handleGetConfiguredRegionRequest([3]string{
+													args[0],
+													args[1],
+													args[2],
+												}, elemIsEscaped, w, r)
+											case "PATCH":
+												s.handleUpdateRegionConfigurationStatusRequest([3]string{
+													args[0],
+													args[1],
+													args[2],
+												}, elemIsEscaped, w, r)
+											default:
+												s.notAllowed(w, r, "GET,PATCH")
+											}
+
+											return
+										}
+
+										elem = origElem
+									}
+
+									elem = origElem
+								}
+
+								elem = origElem
+							}
+
+							elem = origElem
+						}
+
+						elem = origElem
+					}
+
+					elem = origElem
 				case 'm': // Prefix: "metrics"
 					origElem := elem
 					if l := len("metrics"); len(elem) >= l && elem[0:l] == "metrics" {
@@ -1671,6 +1882,246 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 						default:
 							return
 						}
+					}
+
+					elem = origElem
+				case 'i': // Prefix: "infrastructure/cloud-accounts"
+					origElem := elem
+					if l := len("infrastructure/cloud-accounts"); len(elem) >= l && elem[0:l] == "infrastructure/cloud-accounts" {
+						elem = elem[l:]
+					} else {
+						break
+					}
+
+					if len(elem) == 0 {
+						switch method {
+						case "GET":
+							r.name = "GetCloudAccounts"
+							r.summary = "Get all cloud accounts in organization"
+							r.operationID = "getCloudAccounts"
+							r.pathPattern = "/htc/infrastructure/cloud-accounts"
+							r.args = args
+							r.count = 0
+							return r, true
+						case "POST":
+							r.name = "RegisterCloudAccount"
+							r.summary = "Register cloud account"
+							r.operationID = "registerCloudAccount"
+							r.pathPattern = "/htc/infrastructure/cloud-accounts"
+							r.args = args
+							r.count = 0
+							return r, true
+						default:
+							return
+						}
+					}
+					switch elem[0] {
+					case '/': // Prefix: "/"
+						origElem := elem
+						if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+							elem = elem[l:]
+						} else {
+							break
+						}
+
+						if len(elem) == 0 {
+							break
+						}
+						switch elem[0] {
+						case 'p': // Prefix: "permissions"
+							origElem := elem
+							if l := len("permissions"); len(elem) >= l && elem[0:l] == "permissions" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							if len(elem) == 0 {
+								// Leaf node.
+								switch method {
+								case "GET":
+									r.name = "GetCloudAccountPermissions"
+									r.summary = "Get external cloud account provisioning configuration."
+									r.operationID = "getCloudAccountPermissions"
+									r.pathPattern = "/htc/infrastructure/cloud-accounts/permissions"
+									r.args = args
+									r.count = 0
+									return r, true
+								default:
+									return
+								}
+							}
+
+							elem = origElem
+						}
+						// Param: "cloudAccountId"
+						// Match until "/"
+						idx := strings.IndexByte(elem, '/')
+						if idx < 0 {
+							idx = len(elem)
+						}
+						args[0] = elem[:idx]
+						elem = elem[idx:]
+
+						if len(elem) == 0 {
+							switch method {
+							case "GET":
+								r.name = "GetCloudAccount"
+								r.summary = "Get cloud account"
+								r.operationID = "getCloudAccount"
+								r.pathPattern = "/htc/infrastructure/cloud-accounts/{cloudAccountId}"
+								r.args = args
+								r.count = 1
+								return r, true
+							default:
+								return
+							}
+						}
+						switch elem[0] {
+						case '/': // Prefix: "/workspaces"
+							origElem := elem
+							if l := len("/workspaces"); len(elem) >= l && elem[0:l] == "/workspaces" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							if len(elem) == 0 {
+								switch method {
+								case "GET":
+									r.name = "GetAssociatedWorkspaces"
+									r.summary = "Get associated workspaces within a cloud account"
+									r.operationID = "getAssociatedWorkspaces"
+									r.pathPattern = "/htc/infrastructure/cloud-accounts/{cloudAccountId}/workspaces"
+									r.args = args
+									r.count = 1
+									return r, true
+								case "POST":
+									r.name = "AssociateWorkspace"
+									r.summary = "Associate a Rescale workspace with cloud account."
+									r.operationID = "associateWorkspace"
+									r.pathPattern = "/htc/infrastructure/cloud-accounts/{cloudAccountId}/workspaces"
+									r.args = args
+									r.count = 1
+									return r, true
+								default:
+									return
+								}
+							}
+							switch elem[0] {
+							case '/': // Prefix: "/"
+								origElem := elem
+								if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+									elem = elem[l:]
+								} else {
+									break
+								}
+
+								// Param: "workspaceId"
+								// Match until "/"
+								idx := strings.IndexByte(elem, '/')
+								if idx < 0 {
+									idx = len(elem)
+								}
+								args[1] = elem[:idx]
+								elem = elem[idx:]
+
+								if len(elem) == 0 {
+									switch method {
+									case "GET":
+										r.name = "GetAssociatedWorkspace"
+										r.summary = "Get a single associated workspace"
+										r.operationID = "getAssociatedWorkspace"
+										r.pathPattern = "/htc/infrastructure/cloud-accounts/{cloudAccountId}/workspaces/{workspaceId}"
+										r.args = args
+										r.count = 2
+										return r, true
+									default:
+										return
+									}
+								}
+								switch elem[0] {
+								case '/': // Prefix: "/regions"
+									origElem := elem
+									if l := len("/regions"); len(elem) >= l && elem[0:l] == "/regions" {
+										elem = elem[l:]
+									} else {
+										break
+									}
+
+									if len(elem) == 0 {
+										switch method {
+										case "GET":
+											r.name = "GetConfiguredRegions"
+											r.summary = "Gets configured regions for a workspace"
+											r.operationID = "getConfiguredRegions"
+											r.pathPattern = "/htc/infrastructure/cloud-accounts/{cloudAccountId}/workspaces/{workspaceId}/regions"
+											r.args = args
+											r.count = 2
+											return r, true
+										case "POST":
+											r.name = "ProvisionRegion"
+											r.summary = "Provision RSJ infrastructure for a workspace region"
+											r.operationID = "provisionRegion"
+											r.pathPattern = "/htc/infrastructure/cloud-accounts/{cloudAccountId}/workspaces/{workspaceId}/regions"
+											r.args = args
+											r.count = 2
+											return r, true
+										default:
+											return
+										}
+									}
+									switch elem[0] {
+									case '/': // Prefix: "/"
+										origElem := elem
+										if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+											elem = elem[l:]
+										} else {
+											break
+										}
+
+										// Param: "region"
+										// Leaf parameter
+										args[2] = elem
+										elem = ""
+
+										if len(elem) == 0 {
+											// Leaf node.
+											switch method {
+											case "GET":
+												r.name = "GetConfiguredRegion"
+												r.summary = "Gets a single configured region for a workspace"
+												r.operationID = "getConfiguredRegion"
+												r.pathPattern = "/htc/infrastructure/cloud-accounts/{cloudAccountId}/workspaces/{workspaceId}/regions/{region}"
+												r.args = args
+												r.count = 3
+												return r, true
+											case "PATCH":
+												r.name = "UpdateRegionConfigurationStatus"
+												r.summary = "Sets the status for a configured region configuration. Note: For use by Rescale only."
+												r.operationID = "updateRegionConfigurationStatus"
+												r.pathPattern = "/htc/infrastructure/cloud-accounts/{cloudAccountId}/workspaces/{workspaceId}/regions/{region}"
+												r.args = args
+												r.count = 3
+												return r, true
+											default:
+												return
+											}
+										}
+
+										elem = origElem
+									}
+
+									elem = origElem
+								}
+
+								elem = origElem
+							}
+
+							elem = origElem
+						}
+
+						elem = origElem
 					}
 
 					elem = origElem

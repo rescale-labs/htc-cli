@@ -13,6 +13,35 @@ import (
 	"github.com/ogen-go/ogen/uri"
 )
 
+func encodeAssociateWorkspaceResponse(response AssociateWorkspaceRes, w http.ResponseWriter) error {
+	switch response := response.(type) {
+	case *HTCRescaleWorkspace:
+		w.Header().Set("Content-Type", "application/json; charset=utf-8")
+		w.WriteHeader(200)
+
+		e := new(jx.Encoder)
+		response.Encode(e)
+		if _, err := e.WriteTo(w); err != nil {
+			return errors.Wrap(err, "write")
+		}
+
+		return nil
+
+	case *AssociateWorkspaceUnauthorized:
+		w.WriteHeader(401)
+
+		return nil
+
+	case *AssociateWorkspaceForbidden:
+		w.WriteHeader(403)
+
+		return nil
+
+	default:
+		return errors.Errorf("unexpected response type: %T", response)
+	}
+}
+
 func encodeAuthTokenWhoamiGetResponse(response AuthTokenWhoamiGetRes, w http.ResponseWriter) error {
 	switch response := response.(type) {
 	case *HTCTokenPayload:
@@ -273,6 +302,221 @@ func encodeCreateTaskResponse(response CreateTaskRes, w http.ResponseWriter) err
 		if _, err := e.WriteTo(w); err != nil {
 			return errors.Wrap(err, "write")
 		}
+
+		return nil
+
+	default:
+		return errors.Errorf("unexpected response type: %T", response)
+	}
+}
+
+func encodeGetAssociatedWorkspaceResponse(response GetAssociatedWorkspaceRes, w http.ResponseWriter) error {
+	switch response := response.(type) {
+	case *HTCRescaleWorkspace:
+		w.Header().Set("Content-Type", "application/json; charset=utf-8")
+		w.WriteHeader(200)
+
+		e := new(jx.Encoder)
+		response.Encode(e)
+		if _, err := e.WriteTo(w); err != nil {
+			return errors.Wrap(err, "write")
+		}
+
+		return nil
+
+	case *GetAssociatedWorkspaceUnauthorized:
+		w.WriteHeader(401)
+
+		return nil
+
+	case *GetAssociatedWorkspaceForbidden:
+		w.WriteHeader(403)
+
+		return nil
+
+	default:
+		return errors.Errorf("unexpected response type: %T", response)
+	}
+}
+
+func encodeGetAssociatedWorkspacesResponse(response GetAssociatedWorkspacesRes, w http.ResponseWriter) error {
+	switch response := response.(type) {
+	case *GetAssociatedWorkspacesOKApplicationJSON:
+		w.Header().Set("Content-Type", "application/json; charset=utf-8")
+		w.WriteHeader(200)
+
+		e := new(jx.Encoder)
+		response.Encode(e)
+		if _, err := e.WriteTo(w); err != nil {
+			return errors.Wrap(err, "write")
+		}
+
+		return nil
+
+	case *GetAssociatedWorkspacesUnauthorized:
+		w.WriteHeader(401)
+
+		return nil
+
+	case *GetAssociatedWorkspacesForbidden:
+		w.WriteHeader(403)
+
+		return nil
+
+	default:
+		return errors.Errorf("unexpected response type: %T", response)
+	}
+}
+
+func encodeGetCloudAccountResponse(response GetCloudAccountRes, w http.ResponseWriter) error {
+	switch response := response.(type) {
+	case *HTCCloudAccount:
+		w.Header().Set("Content-Type", "application/json; charset=utf-8")
+		w.WriteHeader(200)
+
+		e := new(jx.Encoder)
+		response.Encode(e)
+		if _, err := e.WriteTo(w); err != nil {
+			return errors.Wrap(err, "write")
+		}
+
+		return nil
+
+	case *GetCloudAccountUnauthorized:
+		w.WriteHeader(401)
+
+		return nil
+
+	case *GetCloudAccountForbidden:
+		w.WriteHeader(403)
+
+		return nil
+
+	case *HTCRequestError:
+		w.Header().Set("Content-Type", "application/json; charset=utf-8")
+		w.WriteHeader(404)
+
+		e := new(jx.Encoder)
+		response.Encode(e)
+		if _, err := e.WriteTo(w); err != nil {
+			return errors.Wrap(err, "write")
+		}
+
+		return nil
+
+	default:
+		return errors.Errorf("unexpected response type: %T", response)
+	}
+}
+
+func encodeGetCloudAccountPermissionsResponse(response GetCloudAccountPermissionsRes, w http.ResponseWriter) error {
+	switch response := response.(type) {
+	case *CloudAccountProvisioningResponse:
+		w.Header().Set("Content-Type", "application/json; charset=utf-8")
+		w.WriteHeader(200)
+
+		e := new(jx.Encoder)
+		response.Encode(e)
+		if _, err := e.WriteTo(w); err != nil {
+			return errors.Wrap(err, "write")
+		}
+
+		return nil
+
+	case *GetCloudAccountPermissionsUnauthorized:
+		w.WriteHeader(401)
+
+		return nil
+
+	case *GetCloudAccountPermissionsForbidden:
+		w.WriteHeader(403)
+
+		return nil
+
+	default:
+		return errors.Errorf("unexpected response type: %T", response)
+	}
+}
+
+func encodeGetCloudAccountsResponse(response GetCloudAccountsRes, w http.ResponseWriter) error {
+	switch response := response.(type) {
+	case *GetCloudAccountsOKApplicationJSON:
+		w.Header().Set("Content-Type", "application/json; charset=utf-8")
+		w.WriteHeader(200)
+
+		e := new(jx.Encoder)
+		response.Encode(e)
+		if _, err := e.WriteTo(w); err != nil {
+			return errors.Wrap(err, "write")
+		}
+
+		return nil
+
+	case *GetCloudAccountsUnauthorized:
+		w.WriteHeader(401)
+
+		return nil
+
+	case *GetCloudAccountsForbidden:
+		w.WriteHeader(403)
+
+		return nil
+
+	default:
+		return errors.Errorf("unexpected response type: %T", response)
+	}
+}
+
+func encodeGetConfiguredRegionResponse(response GetConfiguredRegionRes, w http.ResponseWriter) error {
+	switch response := response.(type) {
+	case *HTCRegionConfiguration:
+		w.Header().Set("Content-Type", "application/json; charset=utf-8")
+		w.WriteHeader(200)
+
+		e := new(jx.Encoder)
+		response.Encode(e)
+		if _, err := e.WriteTo(w); err != nil {
+			return errors.Wrap(err, "write")
+		}
+
+		return nil
+
+	case *GetConfiguredRegionUnauthorized:
+		w.WriteHeader(401)
+
+		return nil
+
+	case *GetConfiguredRegionForbidden:
+		w.WriteHeader(403)
+
+		return nil
+
+	default:
+		return errors.Errorf("unexpected response type: %T", response)
+	}
+}
+
+func encodeGetConfiguredRegionsResponse(response GetConfiguredRegionsRes, w http.ResponseWriter) error {
+	switch response := response.(type) {
+	case *GetConfiguredRegionsOKApplicationJSON:
+		w.Header().Set("Content-Type", "application/json; charset=utf-8")
+		w.WriteHeader(200)
+
+		e := new(jx.Encoder)
+		response.Encode(e)
+		if _, err := e.WriteTo(w); err != nil {
+			return errors.Wrap(err, "write")
+		}
+
+		return nil
+
+	case *GetConfiguredRegionsUnauthorized:
+		w.WriteHeader(401)
+
+		return nil
+
+	case *GetConfiguredRegionsForbidden:
+		w.WriteHeader(403)
 
 		return nil
 
@@ -2062,6 +2306,47 @@ func encodeOAuth2TokenPostResponse(response OAuth2TokenPostRes, w http.ResponseW
 	}
 }
 
+func encodeProvisionRegionResponse(response ProvisionRegionRes, w http.ResponseWriter) error {
+	switch response := response.(type) {
+	case *RegionProvisioningResponse:
+		w.Header().Set("Content-Type", "application/json; charset=utf-8")
+		w.WriteHeader(202)
+
+		e := new(jx.Encoder)
+		response.Encode(e)
+		if _, err := e.WriteTo(w); err != nil {
+			return errors.Wrap(err, "write")
+		}
+
+		return nil
+
+	case *HTCRequestError:
+		w.Header().Set("Content-Type", "application/json; charset=utf-8")
+		w.WriteHeader(400)
+
+		e := new(jx.Encoder)
+		response.Encode(e)
+		if _, err := e.WriteTo(w); err != nil {
+			return errors.Wrap(err, "write")
+		}
+
+		return nil
+
+	case *ProvisionRegionUnauthorized:
+		w.WriteHeader(401)
+
+		return nil
+
+	case *ProvisionRegionForbidden:
+		w.WriteHeader(403)
+
+		return nil
+
+	default:
+		return errors.Errorf("unexpected response type: %T", response)
+	}
+}
+
 func encodePutProjectTaskRetentionPolicyResponse(response PutProjectTaskRetentionPolicyRes, w http.ResponseWriter) error {
 	switch response := response.(type) {
 	case *TaskRetentionPolicy:
@@ -2149,6 +2434,47 @@ func encodePutWorkspaceTaskRetentionPolicyResponse(response PutWorkspaceTaskRete
 	}
 }
 
+func encodeRegisterCloudAccountResponse(response RegisterCloudAccountRes, w http.ResponseWriter) error {
+	switch response := response.(type) {
+	case *HTCCloudAccount:
+		w.Header().Set("Content-Type", "application/json; charset=utf-8")
+		w.WriteHeader(201)
+
+		e := new(jx.Encoder)
+		response.Encode(e)
+		if _, err := e.WriteTo(w); err != nil {
+			return errors.Wrap(err, "write")
+		}
+
+		return nil
+
+	case *RegisterCloudAccountUnauthorized:
+		w.WriteHeader(401)
+
+		return nil
+
+	case *RegisterCloudAccountForbidden:
+		w.WriteHeader(403)
+
+		return nil
+
+	case *RegisterCloudAccountConflict:
+		w.Header().Set("Content-Type", "application/json; charset=utf-8")
+		w.WriteHeader(409)
+
+		e := new(jx.Encoder)
+		response.Encode(e)
+		if _, err := e.WriteTo(w); err != nil {
+			return errors.Wrap(err, "write")
+		}
+
+		return nil
+
+	default:
+		return errors.Errorf("unexpected response type: %T", response)
+	}
+}
+
 func encodeSubmitJobsResponse(response SubmitJobsRes, w http.ResponseWriter) error {
 	switch response := response.(type) {
 	case *HTCJobSubmitRequests:
@@ -2194,6 +2520,35 @@ func encodeSubmitJobsResponse(response SubmitJobsRes, w http.ResponseWriter) err
 		if _, err := e.WriteTo(w); err != nil {
 			return errors.Wrap(err, "write")
 		}
+
+		return nil
+
+	default:
+		return errors.Errorf("unexpected response type: %T", response)
+	}
+}
+
+func encodeUpdateRegionConfigurationStatusResponse(response UpdateRegionConfigurationStatusRes, w http.ResponseWriter) error {
+	switch response := response.(type) {
+	case *HTCRegionConfiguration:
+		w.Header().Set("Content-Type", "application/json; charset=utf-8")
+		w.WriteHeader(200)
+
+		e := new(jx.Encoder)
+		response.Encode(e)
+		if _, err := e.WriteTo(w); err != nil {
+			return errors.Wrap(err, "write")
+		}
+
+		return nil
+
+	case *UpdateRegionConfigurationStatusUnauthorized:
+		w.WriteHeader(401)
+
+		return nil
+
+	case *UpdateRegionConfigurationStatusForbidden:
+		w.WriteHeader(403)
 
 		return nil
 

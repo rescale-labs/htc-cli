@@ -19,6 +19,7 @@ import (
 type Invoker interface {
 	AuthInvoker
 	ImageInvoker
+	InfrastructureInvoker
 	JobInvoker
 	MetricsInvoker
 	ProjectInvoker
@@ -263,6 +264,81 @@ type ImageInvoker interface {
 	//
 	// GET /htc/projects/{projectId}/container-registry/token
 	GetRegistryToken(ctx context.Context, params GetRegistryTokenParams) (GetRegistryTokenRes, error)
+}
+
+// InfrastructureInvoker invokes operations described by OpenAPI v3 specification.
+//
+// x-gen-operation-group: Infrastructure
+type InfrastructureInvoker interface {
+	// AssociateWorkspace invokes associateWorkspace operation.
+	//
+	// Associate a Rescale workspace with cloud account.
+	//
+	// POST /htc/infrastructure/cloud-accounts/{cloudAccountId}/workspaces
+	AssociateWorkspace(ctx context.Context, request OptHTCRescaleWorkspace, params AssociateWorkspaceParams) (AssociateWorkspaceRes, error)
+	// GetAssociatedWorkspace invokes getAssociatedWorkspace operation.
+	//
+	// Get a single associated workspace.
+	//
+	// GET /htc/infrastructure/cloud-accounts/{cloudAccountId}/workspaces/{workspaceId}
+	GetAssociatedWorkspace(ctx context.Context, params GetAssociatedWorkspaceParams) (GetAssociatedWorkspaceRes, error)
+	// GetAssociatedWorkspaces invokes getAssociatedWorkspaces operation.
+	//
+	// Get associated workspaces within a cloud account.
+	//
+	// GET /htc/infrastructure/cloud-accounts/{cloudAccountId}/workspaces
+	GetAssociatedWorkspaces(ctx context.Context, params GetAssociatedWorkspacesParams) (GetAssociatedWorkspacesRes, error)
+	// GetCloudAccount invokes getCloudAccount operation.
+	//
+	// Get cloud account.
+	//
+	// GET /htc/infrastructure/cloud-accounts/{cloudAccountId}
+	GetCloudAccount(ctx context.Context, params GetCloudAccountParams) (GetCloudAccountRes, error)
+	// GetCloudAccountPermissions invokes getCloudAccountPermissions operation.
+	//
+	// This endpoint returns an S3 URI to an object. This object contains the necessary configuration
+	// data, including infrastructure-as-code templates and instructions, for the customer to create and
+	// configure identity and access management roles within their cloud account, granting access to
+	// Rescale infrastructure provisioning services.
+	//
+	// GET /htc/infrastructure/cloud-accounts/permissions
+	GetCloudAccountPermissions(ctx context.Context, params GetCloudAccountPermissionsParams) (GetCloudAccountPermissionsRes, error)
+	// GetCloudAccounts invokes getCloudAccounts operation.
+	//
+	// Get all cloud accounts in organization.
+	//
+	// GET /htc/infrastructure/cloud-accounts
+	GetCloudAccounts(ctx context.Context) (GetCloudAccountsRes, error)
+	// GetConfiguredRegion invokes getConfiguredRegion operation.
+	//
+	// Gets a single configured region for a workspace.
+	//
+	// GET /htc/infrastructure/cloud-accounts/{cloudAccountId}/workspaces/{workspaceId}/regions/{region}
+	GetConfiguredRegion(ctx context.Context, params GetConfiguredRegionParams) (GetConfiguredRegionRes, error)
+	// GetConfiguredRegions invokes getConfiguredRegions operation.
+	//
+	// Gets configured regions for a workspace.
+	//
+	// GET /htc/infrastructure/cloud-accounts/{cloudAccountId}/workspaces/{workspaceId}/regions
+	GetConfiguredRegions(ctx context.Context, params GetConfiguredRegionsParams) (GetConfiguredRegionsRes, error)
+	// ProvisionRegion invokes provisionRegion operation.
+	//
+	// Provision RSJ infrastructure for a workspace region.
+	//
+	// POST /htc/infrastructure/cloud-accounts/{cloudAccountId}/workspaces/{workspaceId}/regions
+	ProvisionRegion(ctx context.Context, request OptRegionProvisioningRequest, params ProvisionRegionParams) (ProvisionRegionRes, error)
+	// RegisterCloudAccount invokes registerCloudAccount operation.
+	//
+	// Register cloud account.
+	//
+	// POST /htc/infrastructure/cloud-accounts
+	RegisterCloudAccount(ctx context.Context, request OptHTCCloudAccount, params RegisterCloudAccountParams) (RegisterCloudAccountRes, error)
+	// UpdateRegionConfigurationStatus invokes updateRegionConfigurationStatus operation.
+	//
+	// Sets the status for a configured region configuration. Note: For use by Rescale only.
+	//
+	// PATCH /htc/infrastructure/cloud-accounts/{cloudAccountId}/workspaces/{workspaceId}/regions/{region}
+	UpdateRegionConfigurationStatus(ctx context.Context, request OptRegionUpdateRequest, params UpdateRegionConfigurationStatusParams) (UpdateRegionConfigurationStatusRes, error)
 }
 
 // JobInvoker invokes operations described by OpenAPI v3 specification.
@@ -580,6 +656,97 @@ func (c *Client) requestURL(ctx context.Context) *url.URL {
 		return c.serverURL
 	}
 	return u
+}
+
+// AssociateWorkspace invokes associateWorkspace operation.
+//
+// Associate a Rescale workspace with cloud account.
+//
+// POST /htc/infrastructure/cloud-accounts/{cloudAccountId}/workspaces
+func (c *Client) AssociateWorkspace(ctx context.Context, request OptHTCRescaleWorkspace, params AssociateWorkspaceParams) (AssociateWorkspaceRes, error) {
+	res, err := c.sendAssociateWorkspace(ctx, request, params)
+	return res, err
+}
+
+func (c *Client) sendAssociateWorkspace(ctx context.Context, request OptHTCRescaleWorkspace, params AssociateWorkspaceParams) (res AssociateWorkspaceRes, err error) {
+
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [3]string
+	pathParts[0] = "/htc/infrastructure/cloud-accounts/"
+	{
+		// Encode "cloudAccountId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "cloudAccountId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			return e.EncodeValue(conv.StringToString(params.CloudAccountId))
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/workspaces"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	r, err := ht.NewRequest(ctx, "POST", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+	if err := encodeAssociateWorkspaceRequest(request, r); err != nil {
+		return res, errors.Wrap(err, "encode request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+
+			switch err := c.securitySecurityScheme(ctx, "AssociateWorkspace", r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"SecurityScheme\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	defer resp.Body.Close()
+
+	result, err := decodeAssociateWorkspaceResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
 }
 
 // AuthTokenWhoamiGet invokes GET /auth/token/whoami operation.
@@ -1246,6 +1413,680 @@ func (c *Client) sendCreateTask(ctx context.Context, request OptHTCTask, params 
 	defer resp.Body.Close()
 
 	result, err := decodeCreateTaskResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// GetAssociatedWorkspace invokes getAssociatedWorkspace operation.
+//
+// Get a single associated workspace.
+//
+// GET /htc/infrastructure/cloud-accounts/{cloudAccountId}/workspaces/{workspaceId}
+func (c *Client) GetAssociatedWorkspace(ctx context.Context, params GetAssociatedWorkspaceParams) (GetAssociatedWorkspaceRes, error) {
+	res, err := c.sendGetAssociatedWorkspace(ctx, params)
+	return res, err
+}
+
+func (c *Client) sendGetAssociatedWorkspace(ctx context.Context, params GetAssociatedWorkspaceParams) (res GetAssociatedWorkspaceRes, err error) {
+
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [4]string
+	pathParts[0] = "/htc/infrastructure/cloud-accounts/"
+	{
+		// Encode "cloudAccountId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "cloudAccountId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			return e.EncodeValue(conv.StringToString(params.CloudAccountId))
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/workspaces/"
+	{
+		// Encode "workspaceId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "workspaceId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			return e.EncodeValue(conv.StringToString(params.WorkspaceId))
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[3] = encoded
+	}
+	uri.AddPathParts(u, pathParts[:]...)
+
+	r, err := ht.NewRequest(ctx, "GET", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+
+			switch err := c.securitySecurityScheme(ctx, "GetAssociatedWorkspace", r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"SecurityScheme\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	defer resp.Body.Close()
+
+	result, err := decodeGetAssociatedWorkspaceResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// GetAssociatedWorkspaces invokes getAssociatedWorkspaces operation.
+//
+// Get associated workspaces within a cloud account.
+//
+// GET /htc/infrastructure/cloud-accounts/{cloudAccountId}/workspaces
+func (c *Client) GetAssociatedWorkspaces(ctx context.Context, params GetAssociatedWorkspacesParams) (GetAssociatedWorkspacesRes, error) {
+	res, err := c.sendGetAssociatedWorkspaces(ctx, params)
+	return res, err
+}
+
+func (c *Client) sendGetAssociatedWorkspaces(ctx context.Context, params GetAssociatedWorkspacesParams) (res GetAssociatedWorkspacesRes, err error) {
+
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [3]string
+	pathParts[0] = "/htc/infrastructure/cloud-accounts/"
+	{
+		// Encode "cloudAccountId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "cloudAccountId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			return e.EncodeValue(conv.StringToString(params.CloudAccountId))
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/workspaces"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	r, err := ht.NewRequest(ctx, "GET", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+
+			switch err := c.securitySecurityScheme(ctx, "GetAssociatedWorkspaces", r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"SecurityScheme\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	defer resp.Body.Close()
+
+	result, err := decodeGetAssociatedWorkspacesResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// GetCloudAccount invokes getCloudAccount operation.
+//
+// Get cloud account.
+//
+// GET /htc/infrastructure/cloud-accounts/{cloudAccountId}
+func (c *Client) GetCloudAccount(ctx context.Context, params GetCloudAccountParams) (GetCloudAccountRes, error) {
+	res, err := c.sendGetCloudAccount(ctx, params)
+	return res, err
+}
+
+func (c *Client) sendGetCloudAccount(ctx context.Context, params GetCloudAccountParams) (res GetCloudAccountRes, err error) {
+
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [2]string
+	pathParts[0] = "/htc/infrastructure/cloud-accounts/"
+	{
+		// Encode "cloudAccountId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "cloudAccountId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			return e.EncodeValue(conv.StringToString(params.CloudAccountId))
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	uri.AddPathParts(u, pathParts[:]...)
+
+	r, err := ht.NewRequest(ctx, "GET", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+
+			switch err := c.securitySecurityScheme(ctx, "GetCloudAccount", r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"SecurityScheme\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	defer resp.Body.Close()
+
+	result, err := decodeGetCloudAccountResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// GetCloudAccountPermissions invokes getCloudAccountPermissions operation.
+//
+// This endpoint returns an S3 URI to an object. This object contains the necessary configuration
+// data, including infrastructure-as-code templates and instructions, for the customer to create and
+// configure identity and access management roles within their cloud account, granting access to
+// Rescale infrastructure provisioning services.
+//
+// GET /htc/infrastructure/cloud-accounts/permissions
+func (c *Client) GetCloudAccountPermissions(ctx context.Context, params GetCloudAccountPermissionsParams) (GetCloudAccountPermissionsRes, error) {
+	res, err := c.sendGetCloudAccountPermissions(ctx, params)
+	return res, err
+}
+
+func (c *Client) sendGetCloudAccountPermissions(ctx context.Context, params GetCloudAccountPermissionsParams) (res GetCloudAccountPermissionsRes, err error) {
+
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [1]string
+	pathParts[0] = "/htc/infrastructure/cloud-accounts/permissions"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	q := uri.NewQueryEncoder()
+	{
+		// Encode "csp" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "csp",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.Csp.Get(); ok {
+				return e.EncodeValue(conv.StringToString(string(val)))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	u.RawQuery = q.Values().Encode()
+
+	r, err := ht.NewRequest(ctx, "GET", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+
+			switch err := c.securitySecurityScheme(ctx, "GetCloudAccountPermissions", r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"SecurityScheme\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	defer resp.Body.Close()
+
+	result, err := decodeGetCloudAccountPermissionsResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// GetCloudAccounts invokes getCloudAccounts operation.
+//
+// Get all cloud accounts in organization.
+//
+// GET /htc/infrastructure/cloud-accounts
+func (c *Client) GetCloudAccounts(ctx context.Context) (GetCloudAccountsRes, error) {
+	res, err := c.sendGetCloudAccounts(ctx)
+	return res, err
+}
+
+func (c *Client) sendGetCloudAccounts(ctx context.Context) (res GetCloudAccountsRes, err error) {
+
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [1]string
+	pathParts[0] = "/htc/infrastructure/cloud-accounts"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	r, err := ht.NewRequest(ctx, "GET", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+
+			switch err := c.securitySecurityScheme(ctx, "GetCloudAccounts", r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"SecurityScheme\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	defer resp.Body.Close()
+
+	result, err := decodeGetCloudAccountsResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// GetConfiguredRegion invokes getConfiguredRegion operation.
+//
+// Gets a single configured region for a workspace.
+//
+// GET /htc/infrastructure/cloud-accounts/{cloudAccountId}/workspaces/{workspaceId}/regions/{region}
+func (c *Client) GetConfiguredRegion(ctx context.Context, params GetConfiguredRegionParams) (GetConfiguredRegionRes, error) {
+	res, err := c.sendGetConfiguredRegion(ctx, params)
+	return res, err
+}
+
+func (c *Client) sendGetConfiguredRegion(ctx context.Context, params GetConfiguredRegionParams) (res GetConfiguredRegionRes, err error) {
+
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [6]string
+	pathParts[0] = "/htc/infrastructure/cloud-accounts/"
+	{
+		// Encode "cloudAccountId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "cloudAccountId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			return e.EncodeValue(conv.StringToString(params.CloudAccountId))
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/workspaces/"
+	{
+		// Encode "workspaceId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "workspaceId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			return e.EncodeValue(conv.StringToString(params.WorkspaceId))
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[3] = encoded
+	}
+	pathParts[4] = "/regions/"
+	{
+		// Encode "region" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "region",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			return e.EncodeValue(conv.StringToString(string(params.Region)))
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[5] = encoded
+	}
+	uri.AddPathParts(u, pathParts[:]...)
+
+	r, err := ht.NewRequest(ctx, "GET", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+
+			switch err := c.securitySecurityScheme(ctx, "GetConfiguredRegion", r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"SecurityScheme\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	defer resp.Body.Close()
+
+	result, err := decodeGetConfiguredRegionResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// GetConfiguredRegions invokes getConfiguredRegions operation.
+//
+// Gets configured regions for a workspace.
+//
+// GET /htc/infrastructure/cloud-accounts/{cloudAccountId}/workspaces/{workspaceId}/regions
+func (c *Client) GetConfiguredRegions(ctx context.Context, params GetConfiguredRegionsParams) (GetConfiguredRegionsRes, error) {
+	res, err := c.sendGetConfiguredRegions(ctx, params)
+	return res, err
+}
+
+func (c *Client) sendGetConfiguredRegions(ctx context.Context, params GetConfiguredRegionsParams) (res GetConfiguredRegionsRes, err error) {
+
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [5]string
+	pathParts[0] = "/htc/infrastructure/cloud-accounts/"
+	{
+		// Encode "cloudAccountId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "cloudAccountId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			return e.EncodeValue(conv.StringToString(params.CloudAccountId))
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/workspaces/"
+	{
+		// Encode "workspaceId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "workspaceId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			return e.EncodeValue(conv.StringToString(params.WorkspaceId))
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[3] = encoded
+	}
+	pathParts[4] = "/regions"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	r, err := ht.NewRequest(ctx, "GET", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+
+			switch err := c.securitySecurityScheme(ctx, "GetConfiguredRegions", r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"SecurityScheme\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	defer resp.Body.Close()
+
+	result, err := decodeGetConfiguredRegionsResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}
@@ -6100,6 +6941,116 @@ func (c *Client) sendOAuth2TokenPost(ctx context.Context) (res OAuth2TokenPostRe
 	return result, nil
 }
 
+// ProvisionRegion invokes provisionRegion operation.
+//
+// Provision RSJ infrastructure for a workspace region.
+//
+// POST /htc/infrastructure/cloud-accounts/{cloudAccountId}/workspaces/{workspaceId}/regions
+func (c *Client) ProvisionRegion(ctx context.Context, request OptRegionProvisioningRequest, params ProvisionRegionParams) (ProvisionRegionRes, error) {
+	res, err := c.sendProvisionRegion(ctx, request, params)
+	return res, err
+}
+
+func (c *Client) sendProvisionRegion(ctx context.Context, request OptRegionProvisioningRequest, params ProvisionRegionParams) (res ProvisionRegionRes, err error) {
+
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [5]string
+	pathParts[0] = "/htc/infrastructure/cloud-accounts/"
+	{
+		// Encode "cloudAccountId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "cloudAccountId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			return e.EncodeValue(conv.StringToString(params.CloudAccountId))
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/workspaces/"
+	{
+		// Encode "workspaceId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "workspaceId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			return e.EncodeValue(conv.StringToString(params.WorkspaceId))
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[3] = encoded
+	}
+	pathParts[4] = "/regions"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	r, err := ht.NewRequest(ctx, "POST", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+	if err := encodeProvisionRegionRequest(request, r); err != nil {
+		return res, errors.Wrap(err, "encode request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+
+			switch err := c.securitySecurityScheme(ctx, "ProvisionRegion", r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"SecurityScheme\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	defer resp.Body.Close()
+
+	result, err := decodeProvisionRegionResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
 // PutProjectTaskRetentionPolicy invokes putProjectTaskRetentionPolicy operation.
 //
 // This endpoint enables project administrators to define or update the task retention policy for a
@@ -6311,6 +7262,98 @@ func (c *Client) sendPutWorkspaceTaskRetentionPolicy(ctx context.Context, reques
 	return result, nil
 }
 
+// RegisterCloudAccount invokes registerCloudAccount operation.
+//
+// Register cloud account.
+//
+// POST /htc/infrastructure/cloud-accounts
+func (c *Client) RegisterCloudAccount(ctx context.Context, request OptHTCCloudAccount, params RegisterCloudAccountParams) (RegisterCloudAccountRes, error) {
+	res, err := c.sendRegisterCloudAccount(ctx, request, params)
+	return res, err
+}
+
+func (c *Client) sendRegisterCloudAccount(ctx context.Context, request OptHTCCloudAccount, params RegisterCloudAccountParams) (res RegisterCloudAccountRes, err error) {
+
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [1]string
+	pathParts[0] = "/htc/infrastructure/cloud-accounts"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	q := uri.NewQueryEncoder()
+	{
+		// Encode "organizationCode" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "organizationCode",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.OrganizationCode.Get(); ok {
+				return e.EncodeValue(conv.StringToString(val))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	u.RawQuery = q.Values().Encode()
+
+	r, err := ht.NewRequest(ctx, "POST", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+	if err := encodeRegisterCloudAccountRequest(request, r); err != nil {
+		return res, errors.Wrap(err, "encode request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+
+			switch err := c.securitySecurityScheme(ctx, "RegisterCloudAccount", r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"SecurityScheme\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	defer resp.Body.Close()
+
+	result, err := decodeRegisterCloudAccountResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
 // SubmitJobs invokes submitJobs operation.
 //
 // This endpoint will submit a batch of jobs for a task.
@@ -6434,6 +7477,134 @@ func (c *Client) sendSubmitJobs(ctx context.Context, request []HTCJobSubmitReque
 	defer resp.Body.Close()
 
 	result, err := decodeSubmitJobsResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// UpdateRegionConfigurationStatus invokes updateRegionConfigurationStatus operation.
+//
+// Sets the status for a configured region configuration. Note: For use by Rescale only.
+//
+// PATCH /htc/infrastructure/cloud-accounts/{cloudAccountId}/workspaces/{workspaceId}/regions/{region}
+func (c *Client) UpdateRegionConfigurationStatus(ctx context.Context, request OptRegionUpdateRequest, params UpdateRegionConfigurationStatusParams) (UpdateRegionConfigurationStatusRes, error) {
+	res, err := c.sendUpdateRegionConfigurationStatus(ctx, request, params)
+	return res, err
+}
+
+func (c *Client) sendUpdateRegionConfigurationStatus(ctx context.Context, request OptRegionUpdateRequest, params UpdateRegionConfigurationStatusParams) (res UpdateRegionConfigurationStatusRes, err error) {
+
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [6]string
+	pathParts[0] = "/htc/infrastructure/cloud-accounts/"
+	{
+		// Encode "cloudAccountId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "cloudAccountId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			return e.EncodeValue(conv.StringToString(params.CloudAccountId))
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/workspaces/"
+	{
+		// Encode "workspaceId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "workspaceId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			return e.EncodeValue(conv.StringToString(params.WorkspaceId))
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[3] = encoded
+	}
+	pathParts[4] = "/regions/"
+	{
+		// Encode "region" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "region",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			return e.EncodeValue(conv.StringToString(string(params.Region)))
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[5] = encoded
+	}
+	uri.AddPathParts(u, pathParts[:]...)
+
+	r, err := ht.NewRequest(ctx, "PATCH", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+	if err := encodeUpdateRegionConfigurationStatusRequest(request, r); err != nil {
+		return res, errors.Wrap(err, "encode request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+
+			switch err := c.securitySecurityScheme(ctx, "UpdateRegionConfigurationStatus", r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"SecurityScheme\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	defer resp.Body.Close()
+
+	result, err := decodeUpdateRegionConfigurationStatusResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}
