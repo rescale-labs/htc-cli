@@ -1,6 +1,49 @@
 {
    "components": {
       "schemas": {
+         "AWSAccountPermissions": {
+            "properties": {
+               "cloudWatchAgentRole": {
+                  "type": "string"
+               },
+               "ebsCsiControllerRole": {
+                  "type": "string"
+               },
+               "karpenterControllerRole": {
+                  "type": "string"
+               },
+               "rescaleApiRole": {
+                  "type": "string"
+               },
+               "rescaleEksClusterRole": {
+                  "type": "string"
+               },
+               "rescaleEksNodeRole": {
+                  "type": "string"
+               },
+               "rescaleInfrastructureManagerRole": {
+                  "type": "string"
+               },
+               "rescaleServiceRole": {
+                  "type": "string"
+               },
+               "vpcCniRole": {
+                  "type": "string"
+               }
+            },
+            "required": [
+               "cloudWatchAgentRole",
+               "ebsCsiControllerRole",
+               "karpenterControllerRole",
+               "rescaleEksClusterRole",
+               "rescaleEksNodeRole",
+               "rescaleInfrastructureManagerRole",
+               "rescaleApiRole",
+               "rescaleServiceRole",
+               "vpcCniRole"
+            ],
+            "type": "object"
+         },
          "Architecture": {
             "enum": [
                "AARCH64",
@@ -34,6 +77,20 @@
             ],
             "type": "string"
          },
+         "CloudAccountPermissions": {
+            "type": "object"
+         },
+         "CloudAccountProvisioningResponse": {
+            "properties": {
+               "csp": {
+                  "$ref": "#/components/schemas/CloudProvider"
+               },
+               "uri": {
+                  "type": "string"
+               }
+            },
+            "type": "object"
+         },
          "CloudProvider": {
             "enum": [
                "AWS",
@@ -42,9 +99,27 @@
                "AZURE",
                "RC",
                "COREWEAVE",
+               "NEBIUS",
                "UNASSIGNED"
             ],
             "type": "string"
+         },
+         "ComputeConfiguration": {
+            "properties": {
+               "diskSizeGiB": {
+                  "example": 100,
+                  "format": "int32",
+                  "type": "integer"
+               },
+               "instanceType": {
+                  "example": "c5.4xlarge",
+                  "type": "string"
+               }
+            },
+            "required": [
+               "instanceType"
+            ],
+            "type": "object"
          },
          "ContainerDetails": {
             "nullable": true,
@@ -58,6 +133,30 @@
                   "type": "string"
                }
             },
+            "type": "object"
+         },
+         "CoreTypeRequest": {
+            "properties": {
+               "code": {
+                  "pattern": "\\S",
+                  "type": "string"
+               }
+            },
+            "required": [
+               "code"
+            ],
+            "type": "object"
+         },
+         "CoreTypeRequest1": {
+            "properties": {
+               "code": {
+                  "pattern": "\\S",
+                  "type": "string"
+               }
+            },
+            "required": [
+               "code"
+            ],
             "type": "object"
          },
          "DerivedComputeAttributes": {
@@ -135,6 +234,70 @@
                      "$ref": "#/components/schemas/RescaleFlag"
                   },
                   "type": "array"
+               }
+            },
+            "type": "object"
+         },
+         "HTCCloudAccount": {
+            "properties": {
+               "cloudAccountId": {
+                  "description": "AWS Account Id or GCP project name",
+                  "example": "1832905767",
+                  "pattern": "\\S",
+                  "type": "string"
+               },
+               "csp": {
+                  "allOf": [
+                     {
+                        "$ref": "#/components/schemas/CloudProvider"
+                     }
+                  ],
+                  "example": "AWS",
+                  "type": "string"
+               },
+               "network": {
+                  "$ref": "#/components/schemas/HTCCloudAccountNetworkConfiguration"
+               },
+               "organizationCode": {
+                  "example": "rescale-testing",
+                  "readOnly": true,
+                  "type": "string"
+               },
+               "rescaleRoles": {
+                  "additionalProperties": true,
+                  "nullable": true,
+                  "type": "object"
+               },
+               "sce": {
+                  "$ref": "#/components/schemas/SCEConfiguration"
+               },
+               "workspaceIds": {
+                  "example": [
+                     "04-11293645",
+                     "04-11293645"
+                  ],
+                  "items": {
+                     "type": "string"
+                  },
+                  "readOnly": true,
+                  "type": "array",
+                  "uniqueItems": true
+               }
+            },
+            "required": [
+               "cloudAccountId",
+               "csp",
+               "rescaleRoles"
+            ],
+            "type": "object"
+         },
+         "HTCCloudAccountNetworkConfiguration": {
+            "properties": {
+               "routing": {
+                  "additionalProperties": {
+                     "$ref": "#/components/schemas/RegionalRouting"
+                  },
+                  "type": "object"
                }
             },
             "type": "object"
@@ -232,6 +395,9 @@
                }
             },
             "type": "object"
+         },
+         "HTCErrorResponse": {
+            "$ref": "#/components/schemas/HTCRequestError"
          },
          "HTCImageStatus": {
             "properties": {
@@ -1006,6 +1172,57 @@
             },
             "type": "object"
          },
+         "HTCRegionConfiguration": {
+            "properties": {
+               "cloudAccountId": {
+                  "example": "rescale-htc-prod",
+                  "readOnly": true,
+                  "type": "string"
+               },
+               "computeConfiguration": {
+                  "items": {
+                     "$ref": "#/components/schemas/ComputeConfiguration"
+                  },
+                  "nullable": true,
+                  "type": "array"
+               },
+               "networkConfiguration": {
+                  "$ref": "#/components/schemas/NetworkConfiguration"
+               },
+               "region": {
+                  "allOf": [
+                     {
+                        "$ref": "#/components/schemas/RescaleRegion"
+                     }
+                  ],
+                  "example": "GCP_US_CENTRAL_1",
+                  "readOnly": true,
+                  "type": "string"
+               },
+               "status": {
+                  "allOf": [
+                     {
+                        "$ref": "#/components/schemas/Status1"
+                     }
+                  ],
+                  "example": "PENDING",
+                  "readOnly": true,
+                  "type": "string"
+               },
+               "storageConfiguration": {
+                  "$ref": "#/components/schemas/StorageConfiguration"
+               },
+               "workspaceId": {
+                  "example": "04-1023654",
+                  "readOnly": true,
+                  "type": "string"
+               }
+            },
+            "required": [
+               "storageConfiguration"
+            ],
+            "type": "object"
+         },
          "HTCRegionSettings": {
             "properties": {
                "computeSettings": {
@@ -1076,6 +1293,37 @@
                   "type": "string"
                }
             },
+            "type": "object"
+         },
+         "HTCRescaleWorkspace": {
+            "properties": {
+               "cloudAccountIds": {
+                  "example": [
+                     "rescale-gcp-account",
+                     "1873640124"
+                  ],
+                  "items": {
+                     "type": "string"
+                  },
+                  "readOnly": true,
+                  "type": "array",
+                  "uniqueItems": true
+               },
+               "orgCode": {
+                  "example": "rescale",
+                  "pattern": "\\S",
+                  "type": "string"
+               },
+               "workspaceId": {
+                  "example": "04-8473942",
+                  "pattern": "\\S",
+                  "type": "string"
+               }
+            },
+            "required": [
+               "workspaceId",
+               "orgCode"
+            ],
             "type": "object"
          },
          "HTCRetryStrategy": {
@@ -1449,6 +1697,16 @@
             ],
             "type": "object"
          },
+         "NetworkConfiguration": {
+            "nullable": true,
+            "properties": {
+               "externalCIDR": {
+                  "example": "10.0.0.0/8",
+                  "type": "string"
+               }
+            },
+            "type": "object"
+         },
          "NullableInstant": {
             "example": "2022-03-10T16:15:50Z",
             "format": "date-time",
@@ -1562,6 +1820,37 @@
             },
             "type": "object"
          },
+         "RegionProvisioningRequest": {
+            "properties": {
+               "coreTypes": {
+                  "items": {
+                     "$ref": "#/components/schemas/CoreTypeRequest1"
+                  },
+                  "minItems": 1,
+                  "type": "array"
+               },
+               "region": {
+                  "pattern": "\\S",
+                  "type": "string"
+               }
+            },
+            "required": [
+               "region",
+               "coreTypes"
+            ],
+            "type": "object"
+         },
+         "RegionProvisioningResponse": {
+            "properties": {
+               "projectId": {
+                  "type": "string"
+               },
+               "status": {
+                  "type": "string"
+               }
+            },
+            "type": "object"
+         },
          "RegionStorageOption": {
             "properties": {
                "provider": {
@@ -1575,6 +1864,37 @@
                   "type": "string"
                }
             },
+            "type": "object"
+         },
+         "RegionUpdateRequest": {
+            "properties": {
+               "coreTypes": {
+                  "items": {
+                     "$ref": "#/components/schemas/CoreTypeRequest"
+                  },
+                  "type": "array"
+               },
+               "status": {
+                  "$ref": "#/components/schemas/Status1"
+               }
+            },
+            "type": "object"
+         },
+         "RegionalRouting": {
+            "properties": {
+               "externalCIDR": {
+                  "example": "10.0.0.0/8",
+                  "pattern": "\\S",
+                  "type": "string"
+               },
+               "transitGatewayId": {
+                  "example": "tgw-1234ABC1234ABC",
+                  "type": "string"
+               }
+            },
+            "required": [
+               "externalCIDR"
+            ],
             "type": "object"
          },
          "RegionalStorageResponse": {
@@ -1763,6 +2083,9 @@
             },
             "type": "object"
          },
+         "SCEConfiguration": {
+            "type": "object"
+         },
          "Status": {
             "enum": [
                "READY",
@@ -1772,8 +2095,8 @@
          },
          "Status1": {
             "enum": [
-               "PASS",
-               "FAIL"
+               "ACTIVE",
+               "PENDING"
             ],
             "type": "string"
          },
@@ -1830,6 +2153,23 @@
                   "type": "array"
                }
             },
+            "type": "object"
+         },
+         "StorageConfiguration": {
+            "nullable": true,
+            "properties": {
+               "bucketName": {
+                  "example": "[\"rescale-test-bucket-1\"]",
+                  "type": "string"
+               },
+               "kmsKeyId": {
+                  "example": "key-id",
+                  "type": "string"
+               }
+            },
+            "required": [
+               "bucketName"
+            ],
             "type": "object"
          },
          "SupportedRescaleRegion": {
@@ -2224,6 +2564,608 @@
                "Provider Resource"
             ],
             "x-ogen-operation-group": "Workspace"
+         }
+      },
+      "/htc/infrastructure/cloud-accounts": {
+         "get": {
+            "operationId": "getCloudAccounts",
+            "responses": {
+               "200": {
+                  "content": {
+                     "application/json": {
+                        "schema": {
+                           "items": {
+                              "$ref": "#/components/schemas/HTCCloudAccount"
+                           },
+                           "type": "array"
+                        }
+                     }
+                  },
+                  "description": "Retrieves all registered cloud accounts in an organization"
+               },
+               "401": {
+                  "description": "Not Authorized"
+               },
+               "403": {
+                  "description": "Not Allowed"
+               }
+            },
+            "security": [
+               {
+                  "SecurityScheme": [ ]
+               }
+            ],
+            "summary": "Get all cloud accounts in organization",
+            "tags": [
+               "Infrastructure Resource"
+            ],
+            "x-ogen-operation-group": "Infrastructure"
+         },
+         "post": {
+            "operationId": "registerCloudAccount",
+            "parameters": [
+               {
+                  "in": "query",
+                  "name": "organizationCode",
+                  "schema": {
+                     "type": "string"
+                  }
+               }
+            ],
+            "requestBody": {
+               "content": {
+                  "application/json": {
+                     "schema": {
+                        "$ref": "#/components/schemas/HTCCloudAccount"
+                     }
+                  }
+               }
+            },
+            "responses": {
+               "201": {
+                  "content": {
+                     "application/json": {
+                        "schema": {
+                           "$ref": "#/components/schemas/HTCCloudAccount"
+                        }
+                     }
+                  },
+                  "description": "Successfully registered external cloud account."
+               },
+               "401": {
+                  "description": "Not Authorized"
+               },
+               "403": {
+                  "description": "Not Allowed"
+               },
+               "409": {
+                  "content": {
+                     "application/json": {
+                        "schema": {
+                           "example": {
+                              "errorDescription": "Resource already exists",
+                              "errorType": "CONFLICT"
+                           },
+                           "properties": {
+                              "errorDescription": {
+                                 "type": "string"
+                              },
+                              "errorType": {
+                                 "type": "string"
+                              }
+                           },
+                           "type": "object"
+                        }
+                     }
+                  },
+                  "description": "Cloud account is already registered."
+               }
+            },
+            "security": [
+               {
+                  "SecurityScheme": [ ]
+               }
+            ],
+            "summary": "Register cloud account",
+            "tags": [
+               "Infrastructure Resource"
+            ],
+            "x-ogen-operation-group": "Infrastructure"
+         }
+      },
+      "/htc/infrastructure/cloud-accounts/permissions": {
+         "get": {
+            "description": "This endpoint returns an S3 URI to an object. This object contains the necessary configuration data, including infrastructure-as-code templates and instructions, for the customer to create and configure identity and access management roles within their cloud account, granting access to Rescale infrastructure provisioning services.",
+            "operationId": "getCloudAccountPermissions",
+            "parameters": [
+               {
+                  "in": "query",
+                  "name": "csp",
+                  "schema": {
+                     "$ref": "#/components/schemas/CloudProvider"
+                  }
+               }
+            ],
+            "responses": {
+               "200": {
+                  "content": {
+                     "application/json": {
+                        "schema": {
+                           "$ref": "#/components/schemas/CloudAccountProvisioningResponse"
+                        }
+                     }
+                  },
+                  "description": "Successfully retrieved configuration"
+               },
+               "401": {
+                  "description": "Not Authorized"
+               },
+               "403": {
+                  "description": "Not Allowed"
+               }
+            },
+            "security": [
+               {
+                  "SecurityScheme": [ ]
+               }
+            ],
+            "summary": "Get external cloud account provisioning configuration.",
+            "tags": [
+               "Infrastructure Resource"
+            ],
+            "x-ogen-operation-group": "Infrastructure"
+         }
+      },
+      "/htc/infrastructure/cloud-accounts/{cloudAccountId}": {
+         "get": {
+            "operationId": "getCloudAccount",
+            "parameters": [
+               {
+                  "description": "AWS Account ID or GCP Project Name",
+                  "in": "path",
+                  "name": "cloudAccountId",
+                  "required": true,
+                  "schema": {
+                     "type": "string"
+                  }
+               }
+            ],
+            "responses": {
+               "200": {
+                  "content": {
+                     "application/json": {
+                        "schema": {
+                           "$ref": "#/components/schemas/HTCCloudAccount"
+                        }
+                     }
+                  },
+                  "description": "Retrieves a registered cloud account"
+               },
+               "401": {
+                  "description": "Not Authorized"
+               },
+               "403": {
+                  "description": "Not Allowed"
+               },
+               "404": {
+                  "content": {
+                     "application/json": {
+                        "example": {
+                           "errorDescription": "Resource not found.",
+                           "errorType": "NOT_FOUND"
+                        },
+                        "schema": {
+                           "$ref": "#/components/schemas/HTCErrorResponse"
+                        }
+                     }
+                  },
+                  "description": "Retrieves a registered cloud account"
+               }
+            },
+            "security": [
+               {
+                  "SecurityScheme": [ ]
+               }
+            ],
+            "summary": "Get cloud account",
+            "tags": [
+               "Infrastructure Resource"
+            ],
+            "x-ogen-operation-group": "Infrastructure"
+         }
+      },
+      "/htc/infrastructure/cloud-accounts/{cloudAccountId}/workspaces": {
+         "get": {
+            "operationId": "getAssociatedWorkspaces",
+            "parameters": [
+               {
+                  "in": "path",
+                  "name": "cloudAccountId",
+                  "required": true,
+                  "schema": {
+                     "type": "string"
+                  }
+               }
+            ],
+            "responses": {
+               "200": {
+                  "content": {
+                     "application/json": {
+                        "schema": {
+                           "items": {
+                              "$ref": "#/components/schemas/HTCRescaleWorkspace"
+                           },
+                           "type": "array"
+                        }
+                     }
+                  },
+                  "description": "Associated workspaces within a cloud account"
+               },
+               "401": {
+                  "description": "Not Authorized"
+               },
+               "403": {
+                  "description": "Not Allowed"
+               }
+            },
+            "security": [
+               {
+                  "SecurityScheme": [ ]
+               }
+            ],
+            "summary": "Get associated workspaces within a cloud account",
+            "tags": [
+               "Infrastructure Resource"
+            ],
+            "x-ogen-operation-group": "Infrastructure"
+         },
+         "post": {
+            "operationId": "associateWorkspace",
+            "parameters": [
+               {
+                  "in": "path",
+                  "name": "cloudAccountId",
+                  "required": true,
+                  "schema": {
+                     "type": "string"
+                  }
+               }
+            ],
+            "requestBody": {
+               "content": {
+                  "application/json": {
+                     "schema": {
+                        "$ref": "#/components/schemas/HTCRescaleWorkspace"
+                     }
+                  }
+               }
+            },
+            "responses": {
+               "200": {
+                  "content": {
+                     "application/json": {
+                        "schema": {
+                           "$ref": "#/components/schemas/HTCRescaleWorkspace"
+                        }
+                     }
+                  },
+                  "description": "Successfully associated Rescale workspace with external cloud account."
+               },
+               "401": {
+                  "description": "Not Authorized"
+               },
+               "403": {
+                  "description": "Not Allowed"
+               }
+            },
+            "security": [
+               {
+                  "SecurityScheme": [ ]
+               }
+            ],
+            "summary": "Associate a Rescale workspace with cloud account.",
+            "tags": [
+               "Infrastructure Resource"
+            ],
+            "x-ogen-operation-group": "Infrastructure"
+         }
+      },
+      "/htc/infrastructure/cloud-accounts/{cloudAccountId}/workspaces/{workspaceId}": {
+         "get": {
+            "operationId": "getAssociatedWorkspace",
+            "parameters": [
+               {
+                  "in": "path",
+                  "name": "cloudAccountId",
+                  "required": true,
+                  "schema": {
+                     "type": "string"
+                  }
+               },
+               {
+                  "in": "path",
+                  "name": "workspaceId",
+                  "required": true,
+                  "schema": {
+                     "type": "string"
+                  }
+               }
+            ],
+            "responses": {
+               "200": {
+                  "content": {
+                     "application/json": {
+                        "schema": {
+                           "$ref": "#/components/schemas/HTCRescaleWorkspace"
+                        }
+                     }
+                  },
+                  "description": "Retrieved associated workspace successfully"
+               },
+               "401": {
+                  "description": "Not Authorized"
+               },
+               "403": {
+                  "description": "Not Allowed"
+               }
+            },
+            "security": [
+               {
+                  "SecurityScheme": [ ]
+               }
+            ],
+            "summary": "Get a single associated workspace",
+            "tags": [
+               "Infrastructure Resource"
+            ],
+            "x-ogen-operation-group": "Infrastructure"
+         }
+      },
+      "/htc/infrastructure/cloud-accounts/{cloudAccountId}/workspaces/{workspaceId}/regions": {
+         "get": {
+            "operationId": "getConfiguredRegions",
+            "parameters": [
+               {
+                  "in": "path",
+                  "name": "cloudAccountId",
+                  "required": true,
+                  "schema": {
+                     "type": "string"
+                  }
+               },
+               {
+                  "in": "path",
+                  "name": "workspaceId",
+                  "required": true,
+                  "schema": {
+                     "type": "string"
+                  }
+               }
+            ],
+            "responses": {
+               "200": {
+                  "content": {
+                     "application/json": {
+                        "schema": {
+                           "items": {
+                              "$ref": "#/components/schemas/HTCRegionConfiguration"
+                           },
+                           "type": "array"
+                        }
+                     }
+                  },
+                  "description": "Successfully retrieved regions for a workspace"
+               },
+               "401": {
+                  "description": "Not Authorized"
+               },
+               "403": {
+                  "description": "Not Allowed"
+               }
+            },
+            "security": [
+               {
+                  "SecurityScheme": [ ]
+               }
+            ],
+            "summary": "Gets configured regions for a workspace",
+            "tags": [
+               "Infrastructure Resource"
+            ],
+            "x-ogen-operation-group": "Infrastructure"
+         },
+         "post": {
+            "operationId": "provisionRegion",
+            "parameters": [
+               {
+                  "in": "path",
+                  "name": "cloudAccountId",
+                  "required": true,
+                  "schema": {
+                     "type": "string"
+                  }
+               },
+               {
+                  "in": "path",
+                  "name": "workspaceId",
+                  "required": true,
+                  "schema": {
+                     "type": "string"
+                  }
+               }
+            ],
+            "requestBody": {
+               "content": {
+                  "application/json": {
+                     "schema": {
+                        "$ref": "#/components/schemas/RegionProvisioningRequest"
+                     }
+                  }
+               }
+            },
+            "responses": {
+               "202": {
+                  "content": {
+                     "application/json": {
+                        "schema": {
+                           "$ref": "#/components/schemas/RegionProvisioningResponse"
+                        }
+                     }
+                  },
+                  "description": "Successfully dispatched region provisioning workflow"
+               },
+               "400": {
+                  "content": {
+                     "application/json": {
+                        "schema": {
+                           "$ref": "#/components/schemas/HTCErrorResponse"
+                        }
+                     }
+                  },
+                  "description": "Invalid provider, region, coretype, or region configuration already exists for workspace"
+               },
+               "401": {
+                  "description": "Not Authorized"
+               },
+               "403": {
+                  "description": "Not Allowed"
+               }
+            },
+            "security": [
+               {
+                  "SecurityScheme": [ ]
+               }
+            ],
+            "summary": "Provision RSJ infrastructure for a workspace region",
+            "tags": [
+               "Infrastructure Resource"
+            ],
+            "x-ogen-operation-group": "Infrastructure"
+         }
+      },
+      "/htc/infrastructure/cloud-accounts/{cloudAccountId}/workspaces/{workspaceId}/regions/{region}": {
+         "get": {
+            "operationId": "getConfiguredRegion",
+            "parameters": [
+               {
+                  "in": "path",
+                  "name": "cloudAccountId",
+                  "required": true,
+                  "schema": {
+                     "type": "string"
+                  }
+               },
+               {
+                  "in": "path",
+                  "name": "region",
+                  "required": true,
+                  "schema": {
+                     "$ref": "#/components/schemas/RescaleRegion"
+                  }
+               },
+               {
+                  "in": "path",
+                  "name": "workspaceId",
+                  "required": true,
+                  "schema": {
+                     "type": "string"
+                  }
+               }
+            ],
+            "responses": {
+               "200": {
+                  "content": {
+                     "application/json": {
+                        "schema": {
+                           "$ref": "#/components/schemas/HTCRegionConfiguration"
+                        }
+                     }
+                  },
+                  "description": "Retrieved a region configuration successfully"
+               },
+               "401": {
+                  "description": "Not Authorized"
+               },
+               "403": {
+                  "description": "Not Allowed"
+               }
+            },
+            "security": [
+               {
+                  "SecurityScheme": [ ]
+               }
+            ],
+            "summary": "Gets a single configured region for a workspace",
+            "tags": [
+               "Infrastructure Resource"
+            ],
+            "x-ogen-operation-group": "Infrastructure"
+         },
+         "patch": {
+            "operationId": "updateRegionConfigurationStatus",
+            "parameters": [
+               {
+                  "in": "path",
+                  "name": "cloudAccountId",
+                  "required": true,
+                  "schema": {
+                     "type": "string"
+                  }
+               },
+               {
+                  "in": "path",
+                  "name": "region",
+                  "required": true,
+                  "schema": {
+                     "$ref": "#/components/schemas/RescaleRegion"
+                  }
+               },
+               {
+                  "in": "path",
+                  "name": "workspaceId",
+                  "required": true,
+                  "schema": {
+                     "type": "string"
+                  }
+               }
+            ],
+            "requestBody": {
+               "content": {
+                  "application/json": {
+                     "schema": {
+                        "$ref": "#/components/schemas/RegionUpdateRequest"
+                     }
+                  }
+               }
+            },
+            "responses": {
+               "200": {
+                  "content": {
+                     "application/json": {
+                        "schema": {
+                           "$ref": "#/components/schemas/HTCRegionConfiguration"
+                        }
+                     }
+                  },
+                  "description": "Successfully updated the status for a region configuration"
+               },
+               "401": {
+                  "description": "Not Authorized"
+               },
+               "403": {
+                  "description": "Not Allowed"
+               }
+            },
+            "security": [
+               {
+                  "SecurityScheme": [ ]
+               }
+            ],
+            "summary": "Sets the status for a configured region configuration. Note: For use by Rescale only.",
+            "tags": [
+               "Infrastructure Resource"
+            ],
+            "x-ogen-operation-group": "Infrastructure"
          }
       },
       "/htc/metrics": {

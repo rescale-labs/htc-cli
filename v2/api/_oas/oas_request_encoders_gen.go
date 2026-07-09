@@ -11,6 +11,26 @@ import (
 	ht "github.com/ogen-go/ogen/http"
 )
 
+func encodeAssociateWorkspaceRequest(
+	req OptHTCRescaleWorkspace,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	if !req.Set {
+		// Keep request with empty body if value is not set.
+		return nil
+	}
+	e := new(jx.Encoder)
+	{
+		if req.Set {
+			req.Encode(e)
+		}
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
 func encodeCreateProjectRequest(
 	req OptHTCProject,
 	r *http.Request,
@@ -151,6 +171,26 @@ func encodeHtcProjectsProjectIdTasksTaskIdPatchRequest(
 	return nil
 }
 
+func encodeProvisionRegionRequest(
+	req OptRegionProvisioningRequest,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	if !req.Set {
+		// Keep request with empty body if value is not set.
+		return nil
+	}
+	e := new(jx.Encoder)
+	{
+		if req.Set {
+			req.Encode(e)
+		}
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
 func encodePutProjectTaskRetentionPolicyRequest(
 	req OptTaskRetentionPolicy,
 	r *http.Request,
@@ -191,6 +231,26 @@ func encodePutWorkspaceTaskRetentionPolicyRequest(
 	return nil
 }
 
+func encodeRegisterCloudAccountRequest(
+	req OptHTCCloudAccount,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	if !req.Set {
+		// Keep request with empty body if value is not set.
+		return nil
+	}
+	e := new(jx.Encoder)
+	{
+		if req.Set {
+			req.Encode(e)
+		}
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
 func encodeSubmitJobsRequest(
 	req []HTCJobSubmitRequest,
 	r *http.Request,
@@ -203,6 +263,26 @@ func encodeSubmitJobsRequest(
 			elem.Encode(e)
 		}
 		e.ArrEnd()
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeUpdateRegionConfigurationStatusRequest(
+	req OptRegionUpdateRequest,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	if !req.Set {
+		// Keep request with empty body if value is not set.
+		return nil
+	}
+	e := new(jx.Encoder)
+	{
+		if req.Set {
+			req.Encode(e)
+		}
 	}
 	encoded := e.Bytes()
 	ht.SetBody(r, bytes.NewReader(encoded), contentType)

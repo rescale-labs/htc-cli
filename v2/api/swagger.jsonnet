@@ -364,9 +364,95 @@ local patches = {
         },
       },
     },
+    '/htc/infrastructure/cloud-accounts/permissions'+: {
+      get+: {
+        'x-ogen-operation-group': 'Infrastructure',
+        operationId: 'getCloudAccountPermissions',
+      },
+    },
+    '/htc/infrastructure/cloud-accounts'+: {
+      get+: {
+        'x-ogen-operation-group': 'Infrastructure',
+        operationId: 'getCloudAccounts',
+      },
+      post+: {
+        'x-ogen-operation-group': 'Infrastructure',
+        operationId: 'registerCloudAccount',
+      },
+    },
+    '/htc/infrastructure/cloud-accounts/{cloudAccountId}'+: {
+      get+: {
+        'x-ogen-operation-group': 'Infrastructure',
+        operationId: 'getCloudAccount',
+      },
+    },
+    '/htc/infrastructure/cloud-accounts/{cloudAccountId}/workspaces'+: {
+      get+: {
+        'x-ogen-operation-group': 'Infrastructure',
+        operationId: 'getAssociatedWorkspaces',
+      },
+      post+: {
+        'x-ogen-operation-group': 'Infrastructure',
+        operationId: 'associateWorkspace',
+      },
+    },
+    '/htc/infrastructure/cloud-accounts/{cloudAccountId}/workspaces/{workspaceId}'+: {
+      get+: {
+        'x-ogen-operation-group': 'Infrastructure',
+        operationId: 'getAssociatedWorkspace',
+      },
+    },
+    '/htc/infrastructure/cloud-accounts/{cloudAccountId}/workspaces/{workspaceId}/regions'+: {
+      get+: {
+        'x-ogen-operation-group': 'Infrastructure',
+        operationId: 'getConfiguredRegions',
+      },
+      post+: {
+        'x-ogen-operation-group': 'Infrastructure',
+        operationId: 'provisionRegion',
+      },
+    },
+    '/htc/infrastructure/cloud-accounts/{cloudAccountId}/workspaces/{workspaceId}/regions/{region}'+: {
+      get+: {
+        'x-ogen-operation-group': 'Infrastructure',
+        operationId: 'getConfiguredRegion',
+      },
+      patch+: {
+        'x-ogen-operation-group': 'Infrastructure',
+        operationId: 'updateRegionConfigurationStatus',
+      },
+    },
   },
   components+: {
     schemas+: {
+      HTCCloudAccount+: {
+        properties+: {
+          rescaleRoles: {
+            // Replace with simple nullable object with additionalProperties to handle null from API
+            type: 'object',
+            nullable: true,
+            additionalProperties: true,
+          },
+        },
+      },
+      HTCRegionConfiguration+: {
+        properties+: {
+          computeConfiguration+: {
+            // Make nullable to handle null responses from API
+            nullable: true,
+          },
+        },
+      },
+      NetworkConfiguration+: {
+        // Make nullable to handle null responses from API
+        nullable: true,
+      },
+      StorageConfiguration+: {
+        // Make nullable to handle null responses from API
+        nullable: true,
+      },
+      // Add HTCErrorResponse as alias to HTCRequestError
+      HTCErrorResponse: { '$ref': '#/components/schemas/HTCRequestError' },
       ContainerDetails+: {
         nullable: true,
       },

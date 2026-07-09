@@ -1,5 +1,19 @@
 # Changelog
 
+## v0.0.12
+* Add `infrastructure cloud-accounts list` to list all cloud accounts in organization
+* Add `infrastructure cloud-accounts get [cloudAccountId]` to get details of a specific cloud account
+* Add `infrastructure cloud-accounts register [JSON_FILE]` to register a new cloud account
+* Add `infrastructure cloud-accounts workspaces list [cloudAccountId]` to list workspaces associated with a cloud account
+* Add `infrastructure cloud-accounts workspaces get [cloudAccountId] [workspaceId]` to get specific workspace details
+* Add `infrastructure cloud-accounts workspaces associate [cloudAccountId] [JSON_FILE]` to associate a workspace with a cloud account
+* Add `infrastructure cloud-accounts workspaces regions list [cloudAccountId] [workspaceId]` to list configured regions for a workspace
+* Add `infrastructure cloud-accounts workspaces regions get [cloudAccountId] [workspaceId] [region]` to get specific region configuration
+* Add `infrastructure cloud-accounts workspaces regions provision [cloudAccountId] [workspaceId] [JSON_FILE]` to provision RSJ infrastructure for a workspace region
+* Add `infrastructure cloud-accounts workspaces regions update [cloudAccountId] [workspaceId] [region] [JSON_FILE]` to update region configuration status
+* Support both text (table) and JSON output formats for all infrastructure commands
+* Automatically omit null fields from JSON output for cleaner results
+
 ## v0.0.11
 * Fix panic error when calling `htc job logs` command on jobs with no/empty logs.
 

@@ -60,6 +60,16 @@ func (s *Architecture) UnmarshalText(data []byte) error {
 	}
 }
 
+// AssociateWorkspaceForbidden is response for AssociateWorkspace operation.
+type AssociateWorkspaceForbidden struct{}
+
+func (*AssociateWorkspaceForbidden) associateWorkspaceRes() {}
+
+// AssociateWorkspaceUnauthorized is response for AssociateWorkspace operation.
+type AssociateWorkspaceUnauthorized struct{}
+
+func (*AssociateWorkspaceUnauthorized) associateWorkspaceRes() {}
+
 // AuthTokenWhoamiGetForbidden is response for AuthTokenWhoamiGet operation.
 type AuthTokenWhoamiGetForbidden struct{}
 
@@ -178,6 +188,34 @@ type CancelJobsUnauthorized struct{}
 
 func (*CancelJobsUnauthorized) cancelJobsRes() {}
 
+// Ref: #/components/schemas/CloudAccountProvisioningResponse
+type CloudAccountProvisioningResponse struct {
+	Csp OptCloudProvider `json:"csp"`
+	URI OptString        `json:"uri"`
+}
+
+// GetCsp returns the value of Csp.
+func (s *CloudAccountProvisioningResponse) GetCsp() OptCloudProvider {
+	return s.Csp
+}
+
+// GetURI returns the value of URI.
+func (s *CloudAccountProvisioningResponse) GetURI() OptString {
+	return s.URI
+}
+
+// SetCsp sets the value of Csp.
+func (s *CloudAccountProvisioningResponse) SetCsp(val OptCloudProvider) {
+	s.Csp = val
+}
+
+// SetURI sets the value of URI.
+func (s *CloudAccountProvisioningResponse) SetURI(val OptString) {
+	s.URI = val
+}
+
+func (*CloudAccountProvisioningResponse) getCloudAccountPermissionsRes() {}
+
 // Ref: #/components/schemas/CloudProvider
 type CloudProvider string
 
@@ -188,6 +226,7 @@ const (
 	CloudProviderAZURE      CloudProvider = "AZURE"
 	CloudProviderRC         CloudProvider = "RC"
 	CloudProviderCOREWEAVE  CloudProvider = "COREWEAVE"
+	CloudProviderNEBIUS     CloudProvider = "NEBIUS"
 	CloudProviderUNASSIGNED CloudProvider = "UNASSIGNED"
 )
 
@@ -200,6 +239,7 @@ func (CloudProvider) AllValues() []CloudProvider {
 		CloudProviderAZURE,
 		CloudProviderRC,
 		CloudProviderCOREWEAVE,
+		CloudProviderNEBIUS,
 		CloudProviderUNASSIGNED,
 	}
 }
@@ -218,6 +258,8 @@ func (s CloudProvider) MarshalText() ([]byte, error) {
 	case CloudProviderRC:
 		return []byte(s), nil
 	case CloudProviderCOREWEAVE:
+		return []byte(s), nil
+	case CloudProviderNEBIUS:
 		return []byte(s), nil
 	case CloudProviderUNASSIGNED:
 		return []byte(s), nil
@@ -247,12 +289,41 @@ func (s *CloudProvider) UnmarshalText(data []byte) error {
 	case CloudProviderCOREWEAVE:
 		*s = CloudProviderCOREWEAVE
 		return nil
+	case CloudProviderNEBIUS:
+		*s = CloudProviderNEBIUS
+		return nil
 	case CloudProviderUNASSIGNED:
 		*s = CloudProviderUNASSIGNED
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
 	}
+}
+
+// Ref: #/components/schemas/ComputeConfiguration
+type ComputeConfiguration struct {
+	DiskSizeGiB  OptInt32 `json:"diskSizeGiB"`
+	InstanceType string   `json:"instanceType"`
+}
+
+// GetDiskSizeGiB returns the value of DiskSizeGiB.
+func (s *ComputeConfiguration) GetDiskSizeGiB() OptInt32 {
+	return s.DiskSizeGiB
+}
+
+// GetInstanceType returns the value of InstanceType.
+func (s *ComputeConfiguration) GetInstanceType() string {
+	return s.InstanceType
+}
+
+// SetDiskSizeGiB sets the value of DiskSizeGiB.
+func (s *ComputeConfiguration) SetDiskSizeGiB(val OptInt32) {
+	s.DiskSizeGiB = val
+}
+
+// SetInstanceType sets the value of InstanceType.
+func (s *ComputeConfiguration) SetInstanceType(val string) {
+	s.InstanceType = val
 }
 
 // Ref: #/components/schemas/ContainerDetails
@@ -279,6 +350,36 @@ func (s *ContainerDetails) SetExitCode(val OptFloat64) {
 // SetReason sets the value of Reason.
 func (s *ContainerDetails) SetReason(val OptString) {
 	s.Reason = val
+}
+
+// Ref: #/components/schemas/CoreTypeRequest
+type CoreTypeRequest struct {
+	Code string `json:"code"`
+}
+
+// GetCode returns the value of Code.
+func (s *CoreTypeRequest) GetCode() string {
+	return s.Code
+}
+
+// SetCode sets the value of Code.
+func (s *CoreTypeRequest) SetCode(val string) {
+	s.Code = val
+}
+
+// Ref: #/components/schemas/CoreTypeRequest1
+type CoreTypeRequest1 struct {
+	Code string `json:"code"`
+}
+
+// GetCode returns the value of Code.
+func (s *CoreTypeRequest1) GetCode() string {
+	return s.Code
+}
+
+// SetCode sets the value of Code.
+func (s *CoreTypeRequest1) SetCode(val string) {
+	s.Code = val
 }
 
 // CreateProjectDimensionsForbidden is response for CreateProjectDimensions operation.
@@ -432,6 +533,88 @@ func (s *FeatureFlagsResult) SetCount(val OptInt32) {
 func (s *FeatureFlagsResult) SetResults(val []RescaleFlag) {
 	s.Results = val
 }
+
+// GetAssociatedWorkspaceForbidden is response for GetAssociatedWorkspace operation.
+type GetAssociatedWorkspaceForbidden struct{}
+
+func (*GetAssociatedWorkspaceForbidden) getAssociatedWorkspaceRes() {}
+
+// GetAssociatedWorkspaceUnauthorized is response for GetAssociatedWorkspace operation.
+type GetAssociatedWorkspaceUnauthorized struct{}
+
+func (*GetAssociatedWorkspaceUnauthorized) getAssociatedWorkspaceRes() {}
+
+// GetAssociatedWorkspacesForbidden is response for GetAssociatedWorkspaces operation.
+type GetAssociatedWorkspacesForbidden struct{}
+
+func (*GetAssociatedWorkspacesForbidden) getAssociatedWorkspacesRes() {}
+
+type GetAssociatedWorkspacesOKApplicationJSON []HTCRescaleWorkspace
+
+func (*GetAssociatedWorkspacesOKApplicationJSON) getAssociatedWorkspacesRes() {}
+
+// GetAssociatedWorkspacesUnauthorized is response for GetAssociatedWorkspaces operation.
+type GetAssociatedWorkspacesUnauthorized struct{}
+
+func (*GetAssociatedWorkspacesUnauthorized) getAssociatedWorkspacesRes() {}
+
+// GetCloudAccountForbidden is response for GetCloudAccount operation.
+type GetCloudAccountForbidden struct{}
+
+func (*GetCloudAccountForbidden) getCloudAccountRes() {}
+
+// GetCloudAccountPermissionsForbidden is response for GetCloudAccountPermissions operation.
+type GetCloudAccountPermissionsForbidden struct{}
+
+func (*GetCloudAccountPermissionsForbidden) getCloudAccountPermissionsRes() {}
+
+// GetCloudAccountPermissionsUnauthorized is response for GetCloudAccountPermissions operation.
+type GetCloudAccountPermissionsUnauthorized struct{}
+
+func (*GetCloudAccountPermissionsUnauthorized) getCloudAccountPermissionsRes() {}
+
+// GetCloudAccountUnauthorized is response for GetCloudAccount operation.
+type GetCloudAccountUnauthorized struct{}
+
+func (*GetCloudAccountUnauthorized) getCloudAccountRes() {}
+
+// GetCloudAccountsForbidden is response for GetCloudAccounts operation.
+type GetCloudAccountsForbidden struct{}
+
+func (*GetCloudAccountsForbidden) getCloudAccountsRes() {}
+
+type GetCloudAccountsOKApplicationJSON []HTCCloudAccount
+
+func (*GetCloudAccountsOKApplicationJSON) getCloudAccountsRes() {}
+
+// GetCloudAccountsUnauthorized is response for GetCloudAccounts operation.
+type GetCloudAccountsUnauthorized struct{}
+
+func (*GetCloudAccountsUnauthorized) getCloudAccountsRes() {}
+
+// GetConfiguredRegionForbidden is response for GetConfiguredRegion operation.
+type GetConfiguredRegionForbidden struct{}
+
+func (*GetConfiguredRegionForbidden) getConfiguredRegionRes() {}
+
+// GetConfiguredRegionUnauthorized is response for GetConfiguredRegion operation.
+type GetConfiguredRegionUnauthorized struct{}
+
+func (*GetConfiguredRegionUnauthorized) getConfiguredRegionRes() {}
+
+// GetConfiguredRegionsForbidden is response for GetConfiguredRegions operation.
+type GetConfiguredRegionsForbidden struct{}
+
+func (*GetConfiguredRegionsForbidden) getConfiguredRegionsRes() {}
+
+type GetConfiguredRegionsOKApplicationJSON []HTCRegionConfiguration
+
+func (*GetConfiguredRegionsOKApplicationJSON) getConfiguredRegionsRes() {}
+
+// GetConfiguredRegionsUnauthorized is response for GetConfiguredRegions operation.
+type GetConfiguredRegionsUnauthorized struct{}
+
+func (*GetConfiguredRegionsUnauthorized) getConfiguredRegionsRes() {}
 
 // GetEventsForbidden is response for GetEvents operation.
 type GetEventsForbidden struct{}
@@ -748,6 +931,211 @@ func (*GetWorkspaceTaskRetentionPolicyForbidden) getWorkspaceTaskRetentionPolicy
 type GetWorkspaceTaskRetentionPolicyUnauthorized struct{}
 
 func (*GetWorkspaceTaskRetentionPolicyUnauthorized) getWorkspaceTaskRetentionPolicyRes() {}
+
+// Ref: #/components/schemas/HTCCloudAccount
+type HTCCloudAccount struct {
+	// AWS Account Id or GCP project name.
+	CloudAccountId   string                                 `json:"cloudAccountId"`
+	Csp              HTCCloudAccountCsp                     `json:"csp"`
+	Network          OptHTCCloudAccountNetworkConfiguration `json:"network"`
+	OrganizationCode OptString                              `json:"organizationCode"`
+	RescaleRoles     NilHTCCloudAccountRescaleRoles         `json:"rescaleRoles"`
+	Sce              *SCEConfiguration                      `json:"sce"`
+	WorkspaceIds     []string                               `json:"workspaceIds"`
+}
+
+// GetCloudAccountId returns the value of CloudAccountId.
+func (s *HTCCloudAccount) GetCloudAccountId() string {
+	return s.CloudAccountId
+}
+
+// GetCsp returns the value of Csp.
+func (s *HTCCloudAccount) GetCsp() HTCCloudAccountCsp {
+	return s.Csp
+}
+
+// GetNetwork returns the value of Network.
+func (s *HTCCloudAccount) GetNetwork() OptHTCCloudAccountNetworkConfiguration {
+	return s.Network
+}
+
+// GetOrganizationCode returns the value of OrganizationCode.
+func (s *HTCCloudAccount) GetOrganizationCode() OptString {
+	return s.OrganizationCode
+}
+
+// GetRescaleRoles returns the value of RescaleRoles.
+func (s *HTCCloudAccount) GetRescaleRoles() NilHTCCloudAccountRescaleRoles {
+	return s.RescaleRoles
+}
+
+// GetSce returns the value of Sce.
+func (s *HTCCloudAccount) GetSce() *SCEConfiguration {
+	return s.Sce
+}
+
+// GetWorkspaceIds returns the value of WorkspaceIds.
+func (s *HTCCloudAccount) GetWorkspaceIds() []string {
+	return s.WorkspaceIds
+}
+
+// SetCloudAccountId sets the value of CloudAccountId.
+func (s *HTCCloudAccount) SetCloudAccountId(val string) {
+	s.CloudAccountId = val
+}
+
+// SetCsp sets the value of Csp.
+func (s *HTCCloudAccount) SetCsp(val HTCCloudAccountCsp) {
+	s.Csp = val
+}
+
+// SetNetwork sets the value of Network.
+func (s *HTCCloudAccount) SetNetwork(val OptHTCCloudAccountNetworkConfiguration) {
+	s.Network = val
+}
+
+// SetOrganizationCode sets the value of OrganizationCode.
+func (s *HTCCloudAccount) SetOrganizationCode(val OptString) {
+	s.OrganizationCode = val
+}
+
+// SetRescaleRoles sets the value of RescaleRoles.
+func (s *HTCCloudAccount) SetRescaleRoles(val NilHTCCloudAccountRescaleRoles) {
+	s.RescaleRoles = val
+}
+
+// SetSce sets the value of Sce.
+func (s *HTCCloudAccount) SetSce(val *SCEConfiguration) {
+	s.Sce = val
+}
+
+// SetWorkspaceIds sets the value of WorkspaceIds.
+func (s *HTCCloudAccount) SetWorkspaceIds(val []string) {
+	s.WorkspaceIds = val
+}
+
+func (*HTCCloudAccount) getCloudAccountRes()      {}
+func (*HTCCloudAccount) registerCloudAccountRes() {}
+
+type HTCCloudAccountCsp string
+
+const (
+	HTCCloudAccountCspAWS        HTCCloudAccountCsp = "AWS"
+	HTCCloudAccountCspGCP        HTCCloudAccountCsp = "GCP"
+	HTCCloudAccountCspNGC        HTCCloudAccountCsp = "NGC"
+	HTCCloudAccountCspAZURE      HTCCloudAccountCsp = "AZURE"
+	HTCCloudAccountCspRC         HTCCloudAccountCsp = "RC"
+	HTCCloudAccountCspCOREWEAVE  HTCCloudAccountCsp = "COREWEAVE"
+	HTCCloudAccountCspNEBIUS     HTCCloudAccountCsp = "NEBIUS"
+	HTCCloudAccountCspUNASSIGNED HTCCloudAccountCsp = "UNASSIGNED"
+)
+
+// AllValues returns all HTCCloudAccountCsp values.
+func (HTCCloudAccountCsp) AllValues() []HTCCloudAccountCsp {
+	return []HTCCloudAccountCsp{
+		HTCCloudAccountCspAWS,
+		HTCCloudAccountCspGCP,
+		HTCCloudAccountCspNGC,
+		HTCCloudAccountCspAZURE,
+		HTCCloudAccountCspRC,
+		HTCCloudAccountCspCOREWEAVE,
+		HTCCloudAccountCspNEBIUS,
+		HTCCloudAccountCspUNASSIGNED,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s HTCCloudAccountCsp) MarshalText() ([]byte, error) {
+	switch s {
+	case HTCCloudAccountCspAWS:
+		return []byte(s), nil
+	case HTCCloudAccountCspGCP:
+		return []byte(s), nil
+	case HTCCloudAccountCspNGC:
+		return []byte(s), nil
+	case HTCCloudAccountCspAZURE:
+		return []byte(s), nil
+	case HTCCloudAccountCspRC:
+		return []byte(s), nil
+	case HTCCloudAccountCspCOREWEAVE:
+		return []byte(s), nil
+	case HTCCloudAccountCspNEBIUS:
+		return []byte(s), nil
+	case HTCCloudAccountCspUNASSIGNED:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *HTCCloudAccountCsp) UnmarshalText(data []byte) error {
+	switch HTCCloudAccountCsp(data) {
+	case HTCCloudAccountCspAWS:
+		*s = HTCCloudAccountCspAWS
+		return nil
+	case HTCCloudAccountCspGCP:
+		*s = HTCCloudAccountCspGCP
+		return nil
+	case HTCCloudAccountCspNGC:
+		*s = HTCCloudAccountCspNGC
+		return nil
+	case HTCCloudAccountCspAZURE:
+		*s = HTCCloudAccountCspAZURE
+		return nil
+	case HTCCloudAccountCspRC:
+		*s = HTCCloudAccountCspRC
+		return nil
+	case HTCCloudAccountCspCOREWEAVE:
+		*s = HTCCloudAccountCspCOREWEAVE
+		return nil
+	case HTCCloudAccountCspNEBIUS:
+		*s = HTCCloudAccountCspNEBIUS
+		return nil
+	case HTCCloudAccountCspUNASSIGNED:
+		*s = HTCCloudAccountCspUNASSIGNED
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Ref: #/components/schemas/HTCCloudAccountNetworkConfiguration
+type HTCCloudAccountNetworkConfiguration struct {
+	Routing OptHTCCloudAccountNetworkConfigurationRouting `json:"routing"`
+}
+
+// GetRouting returns the value of Routing.
+func (s *HTCCloudAccountNetworkConfiguration) GetRouting() OptHTCCloudAccountNetworkConfigurationRouting {
+	return s.Routing
+}
+
+// SetRouting sets the value of Routing.
+func (s *HTCCloudAccountNetworkConfiguration) SetRouting(val OptHTCCloudAccountNetworkConfigurationRouting) {
+	s.Routing = val
+}
+
+type HTCCloudAccountNetworkConfigurationRouting map[string]RegionalRouting
+
+func (s *HTCCloudAccountNetworkConfigurationRouting) init() HTCCloudAccountNetworkConfigurationRouting {
+	m := *s
+	if m == nil {
+		m = map[string]RegionalRouting{}
+		*s = m
+	}
+	return m
+}
+
+type HTCCloudAccountRescaleRoles map[string]jx.Raw
+
+func (s *HTCCloudAccountRescaleRoles) init() HTCCloudAccountRescaleRoles {
+	m := *s
+	if m == nil {
+		m = map[string]jx.Raw{}
+		*s = m
+	}
+	return m
+}
 
 // Ref: #/components/schemas/HTCCluster
 type HTCCluster struct {
@@ -3230,6 +3618,375 @@ func (s *HTCRegionComputeSettings) SetComputeRegion(val OptRescaleRegion) {
 	s.ComputeRegion = val
 }
 
+// Ref: #/components/schemas/HTCRegionConfiguration
+type HTCRegionConfiguration struct {
+	CloudAccountId       OptString                       `json:"cloudAccountId"`
+	ComputeConfiguration OptNilComputeConfigurationArray `json:"computeConfiguration"`
+	NetworkConfiguration OptNilNetworkConfiguration      `json:"networkConfiguration"`
+	Region               OptHTCRegionConfigurationRegion `json:"region"`
+	Status               OptHTCRegionConfigurationStatus `json:"status"`
+	StorageConfiguration NilStorageConfiguration         `json:"storageConfiguration"`
+	WorkspaceId          OptString                       `json:"workspaceId"`
+}
+
+// GetCloudAccountId returns the value of CloudAccountId.
+func (s *HTCRegionConfiguration) GetCloudAccountId() OptString {
+	return s.CloudAccountId
+}
+
+// GetComputeConfiguration returns the value of ComputeConfiguration.
+func (s *HTCRegionConfiguration) GetComputeConfiguration() OptNilComputeConfigurationArray {
+	return s.ComputeConfiguration
+}
+
+// GetNetworkConfiguration returns the value of NetworkConfiguration.
+func (s *HTCRegionConfiguration) GetNetworkConfiguration() OptNilNetworkConfiguration {
+	return s.NetworkConfiguration
+}
+
+// GetRegion returns the value of Region.
+func (s *HTCRegionConfiguration) GetRegion() OptHTCRegionConfigurationRegion {
+	return s.Region
+}
+
+// GetStatus returns the value of Status.
+func (s *HTCRegionConfiguration) GetStatus() OptHTCRegionConfigurationStatus {
+	return s.Status
+}
+
+// GetStorageConfiguration returns the value of StorageConfiguration.
+func (s *HTCRegionConfiguration) GetStorageConfiguration() NilStorageConfiguration {
+	return s.StorageConfiguration
+}
+
+// GetWorkspaceId returns the value of WorkspaceId.
+func (s *HTCRegionConfiguration) GetWorkspaceId() OptString {
+	return s.WorkspaceId
+}
+
+// SetCloudAccountId sets the value of CloudAccountId.
+func (s *HTCRegionConfiguration) SetCloudAccountId(val OptString) {
+	s.CloudAccountId = val
+}
+
+// SetComputeConfiguration sets the value of ComputeConfiguration.
+func (s *HTCRegionConfiguration) SetComputeConfiguration(val OptNilComputeConfigurationArray) {
+	s.ComputeConfiguration = val
+}
+
+// SetNetworkConfiguration sets the value of NetworkConfiguration.
+func (s *HTCRegionConfiguration) SetNetworkConfiguration(val OptNilNetworkConfiguration) {
+	s.NetworkConfiguration = val
+}
+
+// SetRegion sets the value of Region.
+func (s *HTCRegionConfiguration) SetRegion(val OptHTCRegionConfigurationRegion) {
+	s.Region = val
+}
+
+// SetStatus sets the value of Status.
+func (s *HTCRegionConfiguration) SetStatus(val OptHTCRegionConfigurationStatus) {
+	s.Status = val
+}
+
+// SetStorageConfiguration sets the value of StorageConfiguration.
+func (s *HTCRegionConfiguration) SetStorageConfiguration(val NilStorageConfiguration) {
+	s.StorageConfiguration = val
+}
+
+// SetWorkspaceId sets the value of WorkspaceId.
+func (s *HTCRegionConfiguration) SetWorkspaceId(val OptString) {
+	s.WorkspaceId = val
+}
+
+func (*HTCRegionConfiguration) getConfiguredRegionRes()             {}
+func (*HTCRegionConfiguration) updateRegionConfigurationStatusRes() {}
+
+type HTCRegionConfigurationRegion string
+
+const (
+	HTCRegionConfigurationRegionAWSAPSOUTHEAST1     HTCRegionConfigurationRegion = "AWS_AP_SOUTHEAST_1"
+	HTCRegionConfigurationRegionAWSCACENTRAL1       HTCRegionConfigurationRegion = "AWS_CA_CENTRAL_1"
+	HTCRegionConfigurationRegionAWSEUNORTH1         HTCRegionConfigurationRegion = "AWS_EU_NORTH_1"
+	HTCRegionConfigurationRegionAWSEUCENTRAL1       HTCRegionConfigurationRegion = "AWS_EU_CENTRAL_1"
+	HTCRegionConfigurationRegionAWSEUWEST1          HTCRegionConfigurationRegion = "AWS_EU_WEST_1"
+	HTCRegionConfigurationRegionAWSEUWEST2          HTCRegionConfigurationRegion = "AWS_EU_WEST_2"
+	HTCRegionConfigurationRegionAWSEUWEST3          HTCRegionConfigurationRegion = "AWS_EU_WEST_3"
+	HTCRegionConfigurationRegionAWSSAEAST1          HTCRegionConfigurationRegion = "AWS_SA_EAST_1"
+	HTCRegionConfigurationRegionAWSUSEAST2          HTCRegionConfigurationRegion = "AWS_US_EAST_2"
+	HTCRegionConfigurationRegionAWSUSWEST2          HTCRegionConfigurationRegion = "AWS_US_WEST_2"
+	HTCRegionConfigurationRegionAWSUSEAST1          HTCRegionConfigurationRegion = "AWS_US_EAST_1"
+	HTCRegionConfigurationRegionGCPASIASOUTHEAST1   HTCRegionConfigurationRegion = "GCP_ASIA_SOUTHEAST_1"
+	HTCRegionConfigurationRegionGCPUSCENTRAL1       HTCRegionConfigurationRegion = "GCP_US_CENTRAL_1"
+	HTCRegionConfigurationRegionGCPUSEAST1          HTCRegionConfigurationRegion = "GCP_US_EAST_1"
+	HTCRegionConfigurationRegionGCPUSEAST2          HTCRegionConfigurationRegion = "GCP_US_EAST_2"
+	HTCRegionConfigurationRegionGCPUSEAST4          HTCRegionConfigurationRegion = "GCP_US_EAST_4"
+	HTCRegionConfigurationRegionGCPUSWEST1          HTCRegionConfigurationRegion = "GCP_US_WEST_1"
+	HTCRegionConfigurationRegionGCPUSWEST4          HTCRegionConfigurationRegion = "GCP_US_WEST_4"
+	HTCRegionConfigurationRegionGCPEUWEST1          HTCRegionConfigurationRegion = "GCP_EU_WEST_1"
+	HTCRegionConfigurationRegionGCPEUWEST2          HTCRegionConfigurationRegion = "GCP_EU_WEST_2"
+	HTCRegionConfigurationRegionGCPEUWEST3          HTCRegionConfigurationRegion = "GCP_EU_WEST_3"
+	HTCRegionConfigurationRegionGCPEUWEST4          HTCRegionConfigurationRegion = "GCP_EU_WEST_4"
+	HTCRegionConfigurationRegionGCPCACENTRAL1       HTCRegionConfigurationRegion = "GCP_CA_CENTRAL_1"
+	HTCRegionConfigurationRegionNGCENOCH1           HTCRegionConfigurationRegion = "NGC_ENOCH_1"
+	HTCRegionConfigurationRegionAZUREUSWEST2        HTCRegionConfigurationRegion = "AZURE_US_WEST_2"
+	HTCRegionConfigurationRegionAZUREUSEAST2        HTCRegionConfigurationRegion = "AZURE_US_EAST_2"
+	HTCRegionConfigurationRegionAZUREUSSOUTHCENTRAL HTCRegionConfigurationRegion = "AZURE_US_SOUTHCENTRAL"
+	HTCRegionConfigurationRegionAZUREEUNORTH        HTCRegionConfigurationRegion = "AZURE_EU_NORTH"
+	HTCRegionConfigurationRegionRCICELAND1          HTCRegionConfigurationRegion = "RC_ICELAND_1"
+	HTCRegionConfigurationRegionCOREWEAVEUSEAST4    HTCRegionConfigurationRegion = "COREWEAVE_US_EAST_4"
+	HTCRegionConfigurationRegionUNASSIGNED          HTCRegionConfigurationRegion = "UNASSIGNED"
+)
+
+// AllValues returns all HTCRegionConfigurationRegion values.
+func (HTCRegionConfigurationRegion) AllValues() []HTCRegionConfigurationRegion {
+	return []HTCRegionConfigurationRegion{
+		HTCRegionConfigurationRegionAWSAPSOUTHEAST1,
+		HTCRegionConfigurationRegionAWSCACENTRAL1,
+		HTCRegionConfigurationRegionAWSEUNORTH1,
+		HTCRegionConfigurationRegionAWSEUCENTRAL1,
+		HTCRegionConfigurationRegionAWSEUWEST1,
+		HTCRegionConfigurationRegionAWSEUWEST2,
+		HTCRegionConfigurationRegionAWSEUWEST3,
+		HTCRegionConfigurationRegionAWSSAEAST1,
+		HTCRegionConfigurationRegionAWSUSEAST2,
+		HTCRegionConfigurationRegionAWSUSWEST2,
+		HTCRegionConfigurationRegionAWSUSEAST1,
+		HTCRegionConfigurationRegionGCPASIASOUTHEAST1,
+		HTCRegionConfigurationRegionGCPUSCENTRAL1,
+		HTCRegionConfigurationRegionGCPUSEAST1,
+		HTCRegionConfigurationRegionGCPUSEAST2,
+		HTCRegionConfigurationRegionGCPUSEAST4,
+		HTCRegionConfigurationRegionGCPUSWEST1,
+		HTCRegionConfigurationRegionGCPUSWEST4,
+		HTCRegionConfigurationRegionGCPEUWEST1,
+		HTCRegionConfigurationRegionGCPEUWEST2,
+		HTCRegionConfigurationRegionGCPEUWEST3,
+		HTCRegionConfigurationRegionGCPEUWEST4,
+		HTCRegionConfigurationRegionGCPCACENTRAL1,
+		HTCRegionConfigurationRegionNGCENOCH1,
+		HTCRegionConfigurationRegionAZUREUSWEST2,
+		HTCRegionConfigurationRegionAZUREUSEAST2,
+		HTCRegionConfigurationRegionAZUREUSSOUTHCENTRAL,
+		HTCRegionConfigurationRegionAZUREEUNORTH,
+		HTCRegionConfigurationRegionRCICELAND1,
+		HTCRegionConfigurationRegionCOREWEAVEUSEAST4,
+		HTCRegionConfigurationRegionUNASSIGNED,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s HTCRegionConfigurationRegion) MarshalText() ([]byte, error) {
+	switch s {
+	case HTCRegionConfigurationRegionAWSAPSOUTHEAST1:
+		return []byte(s), nil
+	case HTCRegionConfigurationRegionAWSCACENTRAL1:
+		return []byte(s), nil
+	case HTCRegionConfigurationRegionAWSEUNORTH1:
+		return []byte(s), nil
+	case HTCRegionConfigurationRegionAWSEUCENTRAL1:
+		return []byte(s), nil
+	case HTCRegionConfigurationRegionAWSEUWEST1:
+		return []byte(s), nil
+	case HTCRegionConfigurationRegionAWSEUWEST2:
+		return []byte(s), nil
+	case HTCRegionConfigurationRegionAWSEUWEST3:
+		return []byte(s), nil
+	case HTCRegionConfigurationRegionAWSSAEAST1:
+		return []byte(s), nil
+	case HTCRegionConfigurationRegionAWSUSEAST2:
+		return []byte(s), nil
+	case HTCRegionConfigurationRegionAWSUSWEST2:
+		return []byte(s), nil
+	case HTCRegionConfigurationRegionAWSUSEAST1:
+		return []byte(s), nil
+	case HTCRegionConfigurationRegionGCPASIASOUTHEAST1:
+		return []byte(s), nil
+	case HTCRegionConfigurationRegionGCPUSCENTRAL1:
+		return []byte(s), nil
+	case HTCRegionConfigurationRegionGCPUSEAST1:
+		return []byte(s), nil
+	case HTCRegionConfigurationRegionGCPUSEAST2:
+		return []byte(s), nil
+	case HTCRegionConfigurationRegionGCPUSEAST4:
+		return []byte(s), nil
+	case HTCRegionConfigurationRegionGCPUSWEST1:
+		return []byte(s), nil
+	case HTCRegionConfigurationRegionGCPUSWEST4:
+		return []byte(s), nil
+	case HTCRegionConfigurationRegionGCPEUWEST1:
+		return []byte(s), nil
+	case HTCRegionConfigurationRegionGCPEUWEST2:
+		return []byte(s), nil
+	case HTCRegionConfigurationRegionGCPEUWEST3:
+		return []byte(s), nil
+	case HTCRegionConfigurationRegionGCPEUWEST4:
+		return []byte(s), nil
+	case HTCRegionConfigurationRegionGCPCACENTRAL1:
+		return []byte(s), nil
+	case HTCRegionConfigurationRegionNGCENOCH1:
+		return []byte(s), nil
+	case HTCRegionConfigurationRegionAZUREUSWEST2:
+		return []byte(s), nil
+	case HTCRegionConfigurationRegionAZUREUSEAST2:
+		return []byte(s), nil
+	case HTCRegionConfigurationRegionAZUREUSSOUTHCENTRAL:
+		return []byte(s), nil
+	case HTCRegionConfigurationRegionAZUREEUNORTH:
+		return []byte(s), nil
+	case HTCRegionConfigurationRegionRCICELAND1:
+		return []byte(s), nil
+	case HTCRegionConfigurationRegionCOREWEAVEUSEAST4:
+		return []byte(s), nil
+	case HTCRegionConfigurationRegionUNASSIGNED:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *HTCRegionConfigurationRegion) UnmarshalText(data []byte) error {
+	switch HTCRegionConfigurationRegion(data) {
+	case HTCRegionConfigurationRegionAWSAPSOUTHEAST1:
+		*s = HTCRegionConfigurationRegionAWSAPSOUTHEAST1
+		return nil
+	case HTCRegionConfigurationRegionAWSCACENTRAL1:
+		*s = HTCRegionConfigurationRegionAWSCACENTRAL1
+		return nil
+	case HTCRegionConfigurationRegionAWSEUNORTH1:
+		*s = HTCRegionConfigurationRegionAWSEUNORTH1
+		return nil
+	case HTCRegionConfigurationRegionAWSEUCENTRAL1:
+		*s = HTCRegionConfigurationRegionAWSEUCENTRAL1
+		return nil
+	case HTCRegionConfigurationRegionAWSEUWEST1:
+		*s = HTCRegionConfigurationRegionAWSEUWEST1
+		return nil
+	case HTCRegionConfigurationRegionAWSEUWEST2:
+		*s = HTCRegionConfigurationRegionAWSEUWEST2
+		return nil
+	case HTCRegionConfigurationRegionAWSEUWEST3:
+		*s = HTCRegionConfigurationRegionAWSEUWEST3
+		return nil
+	case HTCRegionConfigurationRegionAWSSAEAST1:
+		*s = HTCRegionConfigurationRegionAWSSAEAST1
+		return nil
+	case HTCRegionConfigurationRegionAWSUSEAST2:
+		*s = HTCRegionConfigurationRegionAWSUSEAST2
+		return nil
+	case HTCRegionConfigurationRegionAWSUSWEST2:
+		*s = HTCRegionConfigurationRegionAWSUSWEST2
+		return nil
+	case HTCRegionConfigurationRegionAWSUSEAST1:
+		*s = HTCRegionConfigurationRegionAWSUSEAST1
+		return nil
+	case HTCRegionConfigurationRegionGCPASIASOUTHEAST1:
+		*s = HTCRegionConfigurationRegionGCPASIASOUTHEAST1
+		return nil
+	case HTCRegionConfigurationRegionGCPUSCENTRAL1:
+		*s = HTCRegionConfigurationRegionGCPUSCENTRAL1
+		return nil
+	case HTCRegionConfigurationRegionGCPUSEAST1:
+		*s = HTCRegionConfigurationRegionGCPUSEAST1
+		return nil
+	case HTCRegionConfigurationRegionGCPUSEAST2:
+		*s = HTCRegionConfigurationRegionGCPUSEAST2
+		return nil
+	case HTCRegionConfigurationRegionGCPUSEAST4:
+		*s = HTCRegionConfigurationRegionGCPUSEAST4
+		return nil
+	case HTCRegionConfigurationRegionGCPUSWEST1:
+		*s = HTCRegionConfigurationRegionGCPUSWEST1
+		return nil
+	case HTCRegionConfigurationRegionGCPUSWEST4:
+		*s = HTCRegionConfigurationRegionGCPUSWEST4
+		return nil
+	case HTCRegionConfigurationRegionGCPEUWEST1:
+		*s = HTCRegionConfigurationRegionGCPEUWEST1
+		return nil
+	case HTCRegionConfigurationRegionGCPEUWEST2:
+		*s = HTCRegionConfigurationRegionGCPEUWEST2
+		return nil
+	case HTCRegionConfigurationRegionGCPEUWEST3:
+		*s = HTCRegionConfigurationRegionGCPEUWEST3
+		return nil
+	case HTCRegionConfigurationRegionGCPEUWEST4:
+		*s = HTCRegionConfigurationRegionGCPEUWEST4
+		return nil
+	case HTCRegionConfigurationRegionGCPCACENTRAL1:
+		*s = HTCRegionConfigurationRegionGCPCACENTRAL1
+		return nil
+	case HTCRegionConfigurationRegionNGCENOCH1:
+		*s = HTCRegionConfigurationRegionNGCENOCH1
+		return nil
+	case HTCRegionConfigurationRegionAZUREUSWEST2:
+		*s = HTCRegionConfigurationRegionAZUREUSWEST2
+		return nil
+	case HTCRegionConfigurationRegionAZUREUSEAST2:
+		*s = HTCRegionConfigurationRegionAZUREUSEAST2
+		return nil
+	case HTCRegionConfigurationRegionAZUREUSSOUTHCENTRAL:
+		*s = HTCRegionConfigurationRegionAZUREUSSOUTHCENTRAL
+		return nil
+	case HTCRegionConfigurationRegionAZUREEUNORTH:
+		*s = HTCRegionConfigurationRegionAZUREEUNORTH
+		return nil
+	case HTCRegionConfigurationRegionRCICELAND1:
+		*s = HTCRegionConfigurationRegionRCICELAND1
+		return nil
+	case HTCRegionConfigurationRegionCOREWEAVEUSEAST4:
+		*s = HTCRegionConfigurationRegionCOREWEAVEUSEAST4
+		return nil
+	case HTCRegionConfigurationRegionUNASSIGNED:
+		*s = HTCRegionConfigurationRegionUNASSIGNED
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+type HTCRegionConfigurationStatus string
+
+const (
+	HTCRegionConfigurationStatusACTIVE  HTCRegionConfigurationStatus = "ACTIVE"
+	HTCRegionConfigurationStatusPENDING HTCRegionConfigurationStatus = "PENDING"
+)
+
+// AllValues returns all HTCRegionConfigurationStatus values.
+func (HTCRegionConfigurationStatus) AllValues() []HTCRegionConfigurationStatus {
+	return []HTCRegionConfigurationStatus{
+		HTCRegionConfigurationStatusACTIVE,
+		HTCRegionConfigurationStatusPENDING,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s HTCRegionConfigurationStatus) MarshalText() ([]byte, error) {
+	switch s {
+	case HTCRegionConfigurationStatusACTIVE:
+		return []byte(s), nil
+	case HTCRegionConfigurationStatusPENDING:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *HTCRegionConfigurationStatus) UnmarshalText(data []byte) error {
+	switch HTCRegionConfigurationStatus(data) {
+	case HTCRegionConfigurationStatusACTIVE:
+		*s = HTCRegionConfigurationStatusACTIVE
+		return nil
+	case HTCRegionConfigurationStatusPENDING:
+		*s = HTCRegionConfigurationStatusPENDING
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 // Ref: #/components/schemas/HTCRegionSettings
 type HTCRegionSettings struct {
 	ComputeSettings HTCRegionComputeSettings `json:"computeSettings"`
@@ -3380,12 +4137,54 @@ func (s *HTCRequestError) SetMessage(val OptNilString) {
 	s.Message = val
 }
 
-func (*HTCRequestError) createProjectRes() {}
-func (*HTCRequestError) getEventsRes()     {}
-func (*HTCRequestError) getJobRes()        {}
-func (*HTCRequestError) getJobsRes()       {}
-func (*HTCRequestError) getLogsRes()       {}
-func (*HTCRequestError) submitJobsRes()    {}
+func (*HTCRequestError) createProjectRes()   {}
+func (*HTCRequestError) getCloudAccountRes() {}
+func (*HTCRequestError) getEventsRes()       {}
+func (*HTCRequestError) getJobRes()          {}
+func (*HTCRequestError) getJobsRes()         {}
+func (*HTCRequestError) getLogsRes()         {}
+func (*HTCRequestError) provisionRegionRes() {}
+func (*HTCRequestError) submitJobsRes()      {}
+
+// Ref: #/components/schemas/HTCRescaleWorkspace
+type HTCRescaleWorkspace struct {
+	CloudAccountIds []string `json:"cloudAccountIds"`
+	OrgCode         string   `json:"orgCode"`
+	WorkspaceId     string   `json:"workspaceId"`
+}
+
+// GetCloudAccountIds returns the value of CloudAccountIds.
+func (s *HTCRescaleWorkspace) GetCloudAccountIds() []string {
+	return s.CloudAccountIds
+}
+
+// GetOrgCode returns the value of OrgCode.
+func (s *HTCRescaleWorkspace) GetOrgCode() string {
+	return s.OrgCode
+}
+
+// GetWorkspaceId returns the value of WorkspaceId.
+func (s *HTCRescaleWorkspace) GetWorkspaceId() string {
+	return s.WorkspaceId
+}
+
+// SetCloudAccountIds sets the value of CloudAccountIds.
+func (s *HTCRescaleWorkspace) SetCloudAccountIds(val []string) {
+	s.CloudAccountIds = val
+}
+
+// SetOrgCode sets the value of OrgCode.
+func (s *HTCRescaleWorkspace) SetOrgCode(val string) {
+	s.OrgCode = val
+}
+
+// SetWorkspaceId sets the value of WorkspaceId.
+func (s *HTCRescaleWorkspace) SetWorkspaceId(val string) {
+	s.WorkspaceId = val
+}
+
+func (*HTCRescaleWorkspace) associateWorkspaceRes()     {}
+func (*HTCRescaleWorkspace) getAssociatedWorkspaceRes() {}
 
 // Ref: #/components/schemas/HTCRetryStrategy
 type HTCRetryStrategy struct {
@@ -4651,6 +5450,66 @@ func (s *NameValuePair) SetValue(val string) {
 	s.Value = val
 }
 
+// Ref: #/components/schemas/NetworkConfiguration
+type NetworkConfiguration struct {
+	ExternalCIDR OptString `json:"externalCIDR"`
+}
+
+// GetExternalCIDR returns the value of ExternalCIDR.
+func (s *NetworkConfiguration) GetExternalCIDR() OptString {
+	return s.ExternalCIDR
+}
+
+// SetExternalCIDR sets the value of ExternalCIDR.
+func (s *NetworkConfiguration) SetExternalCIDR(val OptString) {
+	s.ExternalCIDR = val
+}
+
+// NewNilHTCCloudAccountRescaleRoles returns new NilHTCCloudAccountRescaleRoles with value set to v.
+func NewNilHTCCloudAccountRescaleRoles(v HTCCloudAccountRescaleRoles) NilHTCCloudAccountRescaleRoles {
+	return NilHTCCloudAccountRescaleRoles{
+		Value: v,
+	}
+}
+
+// NilHTCCloudAccountRescaleRoles is nullable HTCCloudAccountRescaleRoles.
+type NilHTCCloudAccountRescaleRoles struct {
+	Value HTCCloudAccountRescaleRoles
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilHTCCloudAccountRescaleRoles) SetTo(v HTCCloudAccountRescaleRoles) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsSet returns true if value is Null.
+func (o NilHTCCloudAccountRescaleRoles) IsNull() bool { return o.Null }
+
+// SetNull sets value to null.
+func (o *NilHTCCloudAccountRescaleRoles) SetToNull() {
+	o.Null = true
+	var v HTCCloudAccountRescaleRoles
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilHTCCloudAccountRescaleRoles) Get() (v HTCCloudAccountRescaleRoles, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilHTCCloudAccountRescaleRoles) Or(d HTCCloudAccountRescaleRoles) HTCCloudAccountRescaleRoles {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
 // NewNilHTCJobFailureCode returns new NilHTCJobFailureCode with value set to v.
 func NewNilHTCJobFailureCode(v HTCJobFailureCode) NilHTCJobFailureCode {
 	return NilHTCJobFailureCode{
@@ -4690,6 +5549,51 @@ func (o NilHTCJobFailureCode) Get() (v HTCJobFailureCode, ok bool) {
 
 // Or returns value if set, or given parameter if does not.
 func (o NilHTCJobFailureCode) Or(d HTCJobFailureCode) HTCJobFailureCode {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilStorageConfiguration returns new NilStorageConfiguration with value set to v.
+func NewNilStorageConfiguration(v StorageConfiguration) NilStorageConfiguration {
+	return NilStorageConfiguration{
+		Value: v,
+	}
+}
+
+// NilStorageConfiguration is nullable StorageConfiguration.
+type NilStorageConfiguration struct {
+	Value StorageConfiguration
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilStorageConfiguration) SetTo(v StorageConfiguration) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsSet returns true if value is Null.
+func (o NilStorageConfiguration) IsNull() bool { return o.Null }
+
+// SetNull sets value to null.
+func (o *NilStorageConfiguration) SetToNull() {
+	o.Null = true
+	var v StorageConfiguration
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilStorageConfiguration) Get() (v StorageConfiguration, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilStorageConfiguration) Or(d StorageConfiguration) StorageConfiguration {
 	if v, ok := o.Get(); ok {
 		return v
 	}
@@ -5265,6 +6169,144 @@ func (o OptGetLogsSort) Get() (v GetLogsSort, ok bool) {
 
 // Or returns value if set, or given parameter if does not.
 func (o OptGetLogsSort) Or(d GetLogsSort) GetLogsSort {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptHTCCloudAccount returns new OptHTCCloudAccount with value set to v.
+func NewOptHTCCloudAccount(v HTCCloudAccount) OptHTCCloudAccount {
+	return OptHTCCloudAccount{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptHTCCloudAccount is optional HTCCloudAccount.
+type OptHTCCloudAccount struct {
+	Value HTCCloudAccount
+	Set   bool
+}
+
+// IsSet returns true if OptHTCCloudAccount was set.
+func (o OptHTCCloudAccount) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptHTCCloudAccount) Reset() {
+	var v HTCCloudAccount
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptHTCCloudAccount) SetTo(v HTCCloudAccount) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptHTCCloudAccount) Get() (v HTCCloudAccount, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptHTCCloudAccount) Or(d HTCCloudAccount) HTCCloudAccount {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptHTCCloudAccountNetworkConfiguration returns new OptHTCCloudAccountNetworkConfiguration with value set to v.
+func NewOptHTCCloudAccountNetworkConfiguration(v HTCCloudAccountNetworkConfiguration) OptHTCCloudAccountNetworkConfiguration {
+	return OptHTCCloudAccountNetworkConfiguration{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptHTCCloudAccountNetworkConfiguration is optional HTCCloudAccountNetworkConfiguration.
+type OptHTCCloudAccountNetworkConfiguration struct {
+	Value HTCCloudAccountNetworkConfiguration
+	Set   bool
+}
+
+// IsSet returns true if OptHTCCloudAccountNetworkConfiguration was set.
+func (o OptHTCCloudAccountNetworkConfiguration) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptHTCCloudAccountNetworkConfiguration) Reset() {
+	var v HTCCloudAccountNetworkConfiguration
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptHTCCloudAccountNetworkConfiguration) SetTo(v HTCCloudAccountNetworkConfiguration) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptHTCCloudAccountNetworkConfiguration) Get() (v HTCCloudAccountNetworkConfiguration, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptHTCCloudAccountNetworkConfiguration) Or(d HTCCloudAccountNetworkConfiguration) HTCCloudAccountNetworkConfiguration {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptHTCCloudAccountNetworkConfigurationRouting returns new OptHTCCloudAccountNetworkConfigurationRouting with value set to v.
+func NewOptHTCCloudAccountNetworkConfigurationRouting(v HTCCloudAccountNetworkConfigurationRouting) OptHTCCloudAccountNetworkConfigurationRouting {
+	return OptHTCCloudAccountNetworkConfigurationRouting{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptHTCCloudAccountNetworkConfigurationRouting is optional HTCCloudAccountNetworkConfigurationRouting.
+type OptHTCCloudAccountNetworkConfigurationRouting struct {
+	Value HTCCloudAccountNetworkConfigurationRouting
+	Set   bool
+}
+
+// IsSet returns true if OptHTCCloudAccountNetworkConfigurationRouting was set.
+func (o OptHTCCloudAccountNetworkConfigurationRouting) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptHTCCloudAccountNetworkConfigurationRouting) Reset() {
+	var v HTCCloudAccountNetworkConfigurationRouting
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptHTCCloudAccountNetworkConfigurationRouting) SetTo(v HTCCloudAccountNetworkConfigurationRouting) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptHTCCloudAccountNetworkConfigurationRouting) Get() (v HTCCloudAccountNetworkConfigurationRouting, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptHTCCloudAccountNetworkConfigurationRouting) Or(d HTCCloudAccountNetworkConfigurationRouting) HTCCloudAccountNetworkConfigurationRouting {
 	if v, ok := o.Get(); ok {
 		return v
 	}
@@ -5869,6 +6911,144 @@ func (o OptHTCRegionAdminSettingsRegion) Or(d HTCRegionAdminSettingsRegion) HTCR
 	return d
 }
 
+// NewOptHTCRegionConfigurationRegion returns new OptHTCRegionConfigurationRegion with value set to v.
+func NewOptHTCRegionConfigurationRegion(v HTCRegionConfigurationRegion) OptHTCRegionConfigurationRegion {
+	return OptHTCRegionConfigurationRegion{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptHTCRegionConfigurationRegion is optional HTCRegionConfigurationRegion.
+type OptHTCRegionConfigurationRegion struct {
+	Value HTCRegionConfigurationRegion
+	Set   bool
+}
+
+// IsSet returns true if OptHTCRegionConfigurationRegion was set.
+func (o OptHTCRegionConfigurationRegion) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptHTCRegionConfigurationRegion) Reset() {
+	var v HTCRegionConfigurationRegion
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptHTCRegionConfigurationRegion) SetTo(v HTCRegionConfigurationRegion) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptHTCRegionConfigurationRegion) Get() (v HTCRegionConfigurationRegion, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptHTCRegionConfigurationRegion) Or(d HTCRegionConfigurationRegion) HTCRegionConfigurationRegion {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptHTCRegionConfigurationStatus returns new OptHTCRegionConfigurationStatus with value set to v.
+func NewOptHTCRegionConfigurationStatus(v HTCRegionConfigurationStatus) OptHTCRegionConfigurationStatus {
+	return OptHTCRegionConfigurationStatus{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptHTCRegionConfigurationStatus is optional HTCRegionConfigurationStatus.
+type OptHTCRegionConfigurationStatus struct {
+	Value HTCRegionConfigurationStatus
+	Set   bool
+}
+
+// IsSet returns true if OptHTCRegionConfigurationStatus was set.
+func (o OptHTCRegionConfigurationStatus) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptHTCRegionConfigurationStatus) Reset() {
+	var v HTCRegionConfigurationStatus
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptHTCRegionConfigurationStatus) SetTo(v HTCRegionConfigurationStatus) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptHTCRegionConfigurationStatus) Get() (v HTCRegionConfigurationStatus, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptHTCRegionConfigurationStatus) Or(d HTCRegionConfigurationStatus) HTCRegionConfigurationStatus {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptHTCRescaleWorkspace returns new OptHTCRescaleWorkspace with value set to v.
+func NewOptHTCRescaleWorkspace(v HTCRescaleWorkspace) OptHTCRescaleWorkspace {
+	return OptHTCRescaleWorkspace{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptHTCRescaleWorkspace is optional HTCRescaleWorkspace.
+type OptHTCRescaleWorkspace struct {
+	Value HTCRescaleWorkspace
+	Set   bool
+}
+
+// IsSet returns true if OptHTCRescaleWorkspace was set.
+func (o OptHTCRescaleWorkspace) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptHTCRescaleWorkspace) Reset() {
+	var v HTCRescaleWorkspace
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptHTCRescaleWorkspace) SetTo(v HTCRescaleWorkspace) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptHTCRescaleWorkspace) Get() (v HTCRescaleWorkspace, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptHTCRescaleWorkspace) Or(d HTCRescaleWorkspace) HTCRescaleWorkspace {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
 // NewOptHTCRetryStrategy returns new OptHTCRetryStrategy with value set to v.
 func NewOptHTCRetryStrategy(v HTCRetryStrategy) OptHTCRetryStrategy {
 	return OptHTCRetryStrategy{
@@ -6421,6 +7601,69 @@ func (o OptKey) Or(d Key) Key {
 	return d
 }
 
+// NewOptNilComputeConfigurationArray returns new OptNilComputeConfigurationArray with value set to v.
+func NewOptNilComputeConfigurationArray(v []ComputeConfiguration) OptNilComputeConfigurationArray {
+	return OptNilComputeConfigurationArray{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptNilComputeConfigurationArray is optional nullable []ComputeConfiguration.
+type OptNilComputeConfigurationArray struct {
+	Value []ComputeConfiguration
+	Set   bool
+	Null  bool
+}
+
+// IsSet returns true if OptNilComputeConfigurationArray was set.
+func (o OptNilComputeConfigurationArray) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptNilComputeConfigurationArray) Reset() {
+	var v []ComputeConfiguration
+	o.Value = v
+	o.Set = false
+	o.Null = false
+}
+
+// SetTo sets value to v.
+func (o *OptNilComputeConfigurationArray) SetTo(v []ComputeConfiguration) {
+	o.Set = true
+	o.Null = false
+	o.Value = v
+}
+
+// IsSet returns true if value is Null.
+func (o OptNilComputeConfigurationArray) IsNull() bool { return o.Null }
+
+// SetNull sets value to null.
+func (o *OptNilComputeConfigurationArray) SetToNull() {
+	o.Set = true
+	o.Null = true
+	var v []ComputeConfiguration
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptNilComputeConfigurationArray) Get() (v []ComputeConfiguration, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptNilComputeConfigurationArray) Or(d []ComputeConfiguration) []ComputeConfiguration {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
 // NewOptNilContainerDetails returns new OptNilContainerDetails with value set to v.
 func NewOptNilContainerDetails(v ContainerDetails) OptNilContainerDetails {
 	return OptNilContainerDetails{
@@ -6667,6 +7910,69 @@ func (o OptNilInt32) Get() (v int32, ok bool) {
 
 // Or returns value if set, or given parameter if does not.
 func (o OptNilInt32) Or(d int32) int32 {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptNilNetworkConfiguration returns new OptNilNetworkConfiguration with value set to v.
+func NewOptNilNetworkConfiguration(v NetworkConfiguration) OptNilNetworkConfiguration {
+	return OptNilNetworkConfiguration{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptNilNetworkConfiguration is optional nullable NetworkConfiguration.
+type OptNilNetworkConfiguration struct {
+	Value NetworkConfiguration
+	Set   bool
+	Null  bool
+}
+
+// IsSet returns true if OptNilNetworkConfiguration was set.
+func (o OptNilNetworkConfiguration) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptNilNetworkConfiguration) Reset() {
+	var v NetworkConfiguration
+	o.Value = v
+	o.Set = false
+	o.Null = false
+}
+
+// SetTo sets value to v.
+func (o *OptNilNetworkConfiguration) SetTo(v NetworkConfiguration) {
+	o.Set = true
+	o.Null = false
+	o.Value = v
+}
+
+// IsSet returns true if value is Null.
+func (o OptNilNetworkConfiguration) IsNull() bool { return o.Null }
+
+// SetNull sets value to null.
+func (o *OptNilNetworkConfiguration) SetToNull() {
+	o.Set = true
+	o.Null = true
+	var v NetworkConfiguration
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptNilNetworkConfiguration) Get() (v NetworkConfiguration, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptNilNetworkConfiguration) Or(d NetworkConfiguration) NetworkConfiguration {
 	if v, ok := o.Get(); ok {
 		return v
 	}
@@ -6931,6 +8237,98 @@ func (o OptPublicKey) Get() (v PublicKey, ok bool) {
 
 // Or returns value if set, or given parameter if does not.
 func (o OptPublicKey) Or(d PublicKey) PublicKey {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptRegionProvisioningRequest returns new OptRegionProvisioningRequest with value set to v.
+func NewOptRegionProvisioningRequest(v RegionProvisioningRequest) OptRegionProvisioningRequest {
+	return OptRegionProvisioningRequest{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptRegionProvisioningRequest is optional RegionProvisioningRequest.
+type OptRegionProvisioningRequest struct {
+	Value RegionProvisioningRequest
+	Set   bool
+}
+
+// IsSet returns true if OptRegionProvisioningRequest was set.
+func (o OptRegionProvisioningRequest) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptRegionProvisioningRequest) Reset() {
+	var v RegionProvisioningRequest
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptRegionProvisioningRequest) SetTo(v RegionProvisioningRequest) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptRegionProvisioningRequest) Get() (v RegionProvisioningRequest, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptRegionProvisioningRequest) Or(d RegionProvisioningRequest) RegionProvisioningRequest {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptRegionUpdateRequest returns new OptRegionUpdateRequest with value set to v.
+func NewOptRegionUpdateRequest(v RegionUpdateRequest) OptRegionUpdateRequest {
+	return OptRegionUpdateRequest{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptRegionUpdateRequest is optional RegionUpdateRequest.
+type OptRegionUpdateRequest struct {
+	Value RegionUpdateRequest
+	Set   bool
+}
+
+// IsSet returns true if OptRegionUpdateRequest was set.
+func (o OptRegionUpdateRequest) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptRegionUpdateRequest) Reset() {
+	var v RegionUpdateRequest
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptRegionUpdateRequest) SetTo(v RegionUpdateRequest) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptRegionUpdateRequest) Get() (v RegionUpdateRequest, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptRegionUpdateRequest) Or(d RegionUpdateRequest) RegionUpdateRequest {
 	if v, ok := o.Get(); ok {
 		return v
 	}
@@ -7725,6 +9123,16 @@ func (s *PresignedPutUrlResponseURL) SetSerializedHashCode(val OptInt32) {
 	s.SerializedHashCode = val
 }
 
+// ProvisionRegionForbidden is response for ProvisionRegion operation.
+type ProvisionRegionForbidden struct{}
+
+func (*ProvisionRegionForbidden) provisionRegionRes() {}
+
+// ProvisionRegionUnauthorized is response for ProvisionRegion operation.
+type ProvisionRegionUnauthorized struct{}
+
+func (*ProvisionRegionUnauthorized) provisionRegionRes() {}
+
 // Ref: #/components/schemas/PublicKey
 type PublicKey struct {
 	Algorithm OptString `json:"algorithm"`
@@ -7787,6 +9195,60 @@ type PutWorkspaceTaskRetentionPolicyUnauthorized struct{}
 
 func (*PutWorkspaceTaskRetentionPolicyUnauthorized) putWorkspaceTaskRetentionPolicyRes() {}
 
+// Ref: #/components/schemas/RegionProvisioningRequest
+type RegionProvisioningRequest struct {
+	CoreTypes []CoreTypeRequest1 `json:"coreTypes"`
+	Region    string             `json:"region"`
+}
+
+// GetCoreTypes returns the value of CoreTypes.
+func (s *RegionProvisioningRequest) GetCoreTypes() []CoreTypeRequest1 {
+	return s.CoreTypes
+}
+
+// GetRegion returns the value of Region.
+func (s *RegionProvisioningRequest) GetRegion() string {
+	return s.Region
+}
+
+// SetCoreTypes sets the value of CoreTypes.
+func (s *RegionProvisioningRequest) SetCoreTypes(val []CoreTypeRequest1) {
+	s.CoreTypes = val
+}
+
+// SetRegion sets the value of Region.
+func (s *RegionProvisioningRequest) SetRegion(val string) {
+	s.Region = val
+}
+
+// Ref: #/components/schemas/RegionProvisioningResponse
+type RegionProvisioningResponse struct {
+	ProjectId OptString `json:"projectId"`
+	Status    OptString `json:"status"`
+}
+
+// GetProjectId returns the value of ProjectId.
+func (s *RegionProvisioningResponse) GetProjectId() OptString {
+	return s.ProjectId
+}
+
+// GetStatus returns the value of Status.
+func (s *RegionProvisioningResponse) GetStatus() OptString {
+	return s.Status
+}
+
+// SetProjectId sets the value of ProjectId.
+func (s *RegionProvisioningResponse) SetProjectId(val OptString) {
+	s.ProjectId = val
+}
+
+// SetStatus sets the value of Status.
+func (s *RegionProvisioningResponse) SetStatus(val OptString) {
+	s.Status = val
+}
+
+func (*RegionProvisioningResponse) provisionRegionRes() {}
+
 // Ref: #/components/schemas/RegionStorageOption
 type RegionStorageOption struct {
 	Provider    OptCloudProvider `json:"provider"`
@@ -7825,6 +9287,58 @@ func (s *RegionStorageOption) SetStorageName(val OptString) {
 }
 
 func (*RegionStorageOption) htcStorageRegionRegionGetRes() {}
+
+// Ref: #/components/schemas/RegionUpdateRequest
+type RegionUpdateRequest struct {
+	CoreTypes []CoreTypeRequest `json:"coreTypes"`
+	Status    OptStatus1        `json:"status"`
+}
+
+// GetCoreTypes returns the value of CoreTypes.
+func (s *RegionUpdateRequest) GetCoreTypes() []CoreTypeRequest {
+	return s.CoreTypes
+}
+
+// GetStatus returns the value of Status.
+func (s *RegionUpdateRequest) GetStatus() OptStatus1 {
+	return s.Status
+}
+
+// SetCoreTypes sets the value of CoreTypes.
+func (s *RegionUpdateRequest) SetCoreTypes(val []CoreTypeRequest) {
+	s.CoreTypes = val
+}
+
+// SetStatus sets the value of Status.
+func (s *RegionUpdateRequest) SetStatus(val OptStatus1) {
+	s.Status = val
+}
+
+// Ref: #/components/schemas/RegionalRouting
+type RegionalRouting struct {
+	ExternalCIDR     string    `json:"externalCIDR"`
+	TransitGatewayId OptString `json:"transitGatewayId"`
+}
+
+// GetExternalCIDR returns the value of ExternalCIDR.
+func (s *RegionalRouting) GetExternalCIDR() string {
+	return s.ExternalCIDR
+}
+
+// GetTransitGatewayId returns the value of TransitGatewayId.
+func (s *RegionalRouting) GetTransitGatewayId() OptString {
+	return s.TransitGatewayId
+}
+
+// SetExternalCIDR sets the value of ExternalCIDR.
+func (s *RegionalRouting) SetExternalCIDR(val string) {
+	s.ExternalCIDR = val
+}
+
+// SetTransitGatewayId sets the value of TransitGatewayId.
+func (s *RegionalRouting) SetTransitGatewayId(val OptString) {
+	s.TransitGatewayId = val
+}
 
 // Ref: #/components/schemas/RegionalStorageResponse
 type RegionalStorageResponse struct {
@@ -7923,6 +9437,43 @@ func (s *RegionalStoreCredentials) init() RegionalStoreCredentials {
 	}
 	return m
 }
+
+type RegisterCloudAccountConflict struct {
+	ErrorDescription OptString `json:"errorDescription"`
+	ErrorType        OptString `json:"errorType"`
+}
+
+// GetErrorDescription returns the value of ErrorDescription.
+func (s *RegisterCloudAccountConflict) GetErrorDescription() OptString {
+	return s.ErrorDescription
+}
+
+// GetErrorType returns the value of ErrorType.
+func (s *RegisterCloudAccountConflict) GetErrorType() OptString {
+	return s.ErrorType
+}
+
+// SetErrorDescription sets the value of ErrorDescription.
+func (s *RegisterCloudAccountConflict) SetErrorDescription(val OptString) {
+	s.ErrorDescription = val
+}
+
+// SetErrorType sets the value of ErrorType.
+func (s *RegisterCloudAccountConflict) SetErrorType(val OptString) {
+	s.ErrorType = val
+}
+
+func (*RegisterCloudAccountConflict) registerCloudAccountRes() {}
+
+// RegisterCloudAccountForbidden is response for RegisterCloudAccount operation.
+type RegisterCloudAccountForbidden struct{}
+
+func (*RegisterCloudAccountForbidden) registerCloudAccountRes() {}
+
+// RegisterCloudAccountUnauthorized is response for RegisterCloudAccount operation.
+type RegisterCloudAccountUnauthorized struct{}
+
+func (*RegisterCloudAccountUnauthorized) registerCloudAccountRes() {}
 
 // Ref: #/components/schemas/RescaleFlag
 type RescaleFlag struct {
@@ -8536,6 +10087,9 @@ func (s *RescaleUser) SetWorkspaceAdmin(val OptBool) {
 	s.WorkspaceAdmin = val
 }
 
+// Ref: #/components/schemas/SCEConfiguration
+type SCEConfiguration struct{}
+
 type SecurityScheme struct {
 	Token string
 }
@@ -8596,24 +10150,24 @@ func (s *Status) UnmarshalText(data []byte) error {
 type Status1 string
 
 const (
-	Status1PASS Status1 = "PASS"
-	Status1FAIL Status1 = "FAIL"
+	Status1ACTIVE  Status1 = "ACTIVE"
+	Status1PENDING Status1 = "PENDING"
 )
 
 // AllValues returns all Status1 values.
 func (Status1) AllValues() []Status1 {
 	return []Status1{
-		Status1PASS,
-		Status1FAIL,
+		Status1ACTIVE,
+		Status1PENDING,
 	}
 }
 
 // MarshalText implements encoding.TextMarshaler.
 func (s Status1) MarshalText() ([]byte, error) {
 	switch s {
-	case Status1PASS:
+	case Status1ACTIVE:
 		return []byte(s), nil
-	case Status1FAIL:
+	case Status1PENDING:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -8623,11 +10177,11 @@ func (s Status1) MarshalText() ([]byte, error) {
 // UnmarshalText implements encoding.TextUnmarshaler.
 func (s *Status1) UnmarshalText(data []byte) error {
 	switch Status1(data) {
-	case Status1PASS:
-		*s = Status1PASS
+	case Status1ACTIVE:
+		*s = Status1ACTIVE
 		return nil
-	case Status1FAIL:
-		*s = Status1FAIL
+	case Status1PENDING:
+		*s = Status1PENDING
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -8770,6 +10324,32 @@ func (s *StorageAccessTokens) SetRegionStores(val []StorageAccessToken) {
 
 func (*StorageAccessTokens) htcProjectsProjectIdStorageTokensGetRes()            {}
 func (*StorageAccessTokens) htcProjectsProjectIdTasksTaskIdStorageTokensGetRes() {}
+
+// Ref: #/components/schemas/StorageConfiguration
+type StorageConfiguration struct {
+	BucketName string    `json:"bucketName"`
+	KmsKeyId   OptString `json:"kmsKeyId"`
+}
+
+// GetBucketName returns the value of BucketName.
+func (s *StorageConfiguration) GetBucketName() string {
+	return s.BucketName
+}
+
+// GetKmsKeyId returns the value of KmsKeyId.
+func (s *StorageConfiguration) GetKmsKeyId() OptString {
+	return s.KmsKeyId
+}
+
+// SetBucketName sets the value of BucketName.
+func (s *StorageConfiguration) SetBucketName(val string) {
+	s.BucketName = val
+}
+
+// SetKmsKeyId sets the value of KmsKeyId.
+func (s *StorageConfiguration) SetKmsKeyId(val OptString) {
+	s.KmsKeyId = val
+}
 
 // SubmitJobsForbidden is response for SubmitJobs operation.
 type SubmitJobsForbidden struct{}
@@ -9065,6 +10645,16 @@ func (s *TaskRetentionPolicy) SetProjectId(val OptString) {
 
 func (*TaskRetentionPolicy) getProjectTaskRetentionPolicyRes() {}
 func (*TaskRetentionPolicy) putProjectTaskRetentionPolicyRes() {}
+
+// UpdateRegionConfigurationStatusForbidden is response for UpdateRegionConfigurationStatus operation.
+type UpdateRegionConfigurationStatusForbidden struct{}
+
+func (*UpdateRegionConfigurationStatusForbidden) updateRegionConfigurationStatusRes() {}
+
+// UpdateRegionConfigurationStatusUnauthorized is response for UpdateRegionConfigurationStatus operation.
+type UpdateRegionConfigurationStatusUnauthorized struct{}
+
+func (*UpdateRegionConfigurationStatusUnauthorized) updateRegionConfigurationStatusRes() {}
 
 // Ref: #/components/schemas/ViewType
 type ViewType string
